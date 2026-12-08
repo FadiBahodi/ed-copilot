@@ -11,14 +11,24 @@ ED Copilot turns that around:
 - **What the doctor saw is kept apart from what the model guessed.**
 - **When the result lands, it scores the call.**
 
-Weather forecasting made this jump decades ago, and so did collision avoidance in aviation and every risk desk. They wrote the prediction down before the outcome and alarmed on where things were heading, not on where they were. ED results come back within the hour, dozens of times a shift. File the call first and every result is a score.
+The doctor already makes many of these calls before the result: "IF ct pe normal, then HOME". In one long shift chat, about one move in four set conditions on the disposition. What's missing isn't the call. It's something that holds the call while other patients go by, and checks it when the answer lands.
+
+Weather forecasting writes the forecast down before the weather and scores every one against what happened. That scoring is one reason forecasts improved, alongside better models and data. Aviation's collision alarms warn on where the aircraft is heading, not where it is.
+
+What already exists in medicine:
+- outcome feedback for ED clinicians ([LOOP](https://humanfactors.jmir.org/2022/1/e30130), JMIR Human Factors 2022)
+- AI notes linked back to their source ([Abridge Linked Evidence](https://support.abridge.com/hc/en-us/articles/30235128433811-Verify-a-Note-With-Linked-Evidence))
+- return-visit audits ([Ontario](https://www.ontariohealth.ca/quality/hospital/emergency-dept-return-visit))
+- the old teaching question, "will this result change management?"
+
+What this adds is the link between them: a call written before the result, held across the shift, and checked against it when it lands.
 
 ## Why a system and not a better prompt
 
-The doctor's prompt already says every test must change management tonight. It already says to flag predicted findings and name the one a decision leans on. Those rules were broken roughly 715 and 457 times across 1,799 real corrections (see [EVIDENCE.md](EVIDENCE.md)). The words are there. What is missing is anything outside the call that holds the model to them.
+The doctor's prompt already says every test must change management tonight. It already says to flag predicted findings and name the one a decision leans on. Yet across 1,799 real pushbacks, about 715 were about whether an order or disposition earned its place, and 457 were about facts and their meaning (see [EVIDENCE.md](EVIDENCE.md)). Those are topics, not counted rule violations. But the words are already in the prompt. What's missing is anything outside the call that holds the model to them.
 
 One call can't:
-- know which chart lines were its own guesses an hour ago (23% of real chart pastes carry lines the model wrote earlier that shift)
+- know which chart lines it wrote itself an hour ago (23% of real chart pastes carried lines matching an earlier model reply)
 - hold a condition the doctor set ("if the CT is normal, home") while eleven other patients go by
 - check its own quotes against what the doctor actually said
 - ask before it writes
@@ -50,7 +60,7 @@ Every fact also records who said it and which other facts stand on it. Correct o
 A dangerous diagnosis can only be set aside on a finding somebody actually recorded, and only on a finding that can exclude it.
 
 - Code checks that the finding the note leans on appears in the doctor's own words.
-- A small model that **never sees the story** gets the bare pair, "can a normal neuro exam alone exclude a 7 mm subdural, five days postpartum?", and answers yes or no, with what would.
+- A small model that **never sees the story** gets the bare pair and answers yes or no, with what would settle it. For example: "can a normal neuro exam alone exclude a subdural, five days postpartum, with a headache that has changed?"
 - If a discharge or a withheld time-critical treatment rests on a guess, the doctor gets one question before the note, three lines at most:
 
 > Home rests on: no free fluid. The scan report you pasted doesn't mention free fluid. Seen? **yes / no / look now**
@@ -59,22 +69,22 @@ Prediction is not banned. The note still predicts and flags, the way the doctor'
 
 ### 3. Call it before the result
 
-Every order gets its question, what we expect, and what each answer does:
+Every order gets its question, what we expect and by when, and what each answer does:
 
-> Lactate: expect under 2. Above 3, think gut ischemia: CT angiogram.
-> CBC: changes nothing tonight on any value.
+> Repeat troponin at 3 h: expect flat. If it rises: admit.
+> Lipase, for left-sided pelvic pain with spotting: changes nothing tonight.
 
-Every disposition carries the doctor's own conditions, in the doctor's own words: "If CT PE normal, home."
+Every disposition carries the doctor's own conditions, in the doctor's own words: "IF ct pe normal, then HOME".
 
 When a result is pasted, code matches it to the patient and the call. A small model sees **only the filed branches and the new lines**, never the note and never the story, and answers in seconds:
 
-> Lactate 3.4. At 14:02 we said above 3 means CT angiogram.
+> Troponin 48, up from 12. At 14:02 the call was: if it rises, admit.
 
 or
 
 > This isn't one of the answers you planned for. You ordered the CT to explain the white count, and it didn't. That question is still open.
 
-A reread can smooth a surprise into the story. A call already written down cannot be smoothed.
+A reread can smooth a surprise into the story. A call already written down can't be smoothed. "As called" is reserved for an expectation somebody actually stated. A plan with a branch for every answer records a contingency, not a prediction.
 
 ### 4. Still owed at the door
 
@@ -84,17 +94,19 @@ At handover, every open patient prints as what we're waiting on, what each answe
 
 ### 5. Settled after the shift
 
-- **Bets are settled.** Each disposition was a bet with a horizon. Outcomes the doctor already looks up by hand (29 times in one chat) close them. For the first time an emergency physician gets a batting average: which kind of call comes back.
+- **Bets are settled.** Each disposition was a bet with a horizon. Today the doctor reopens cases by hand to see what happened, and those look-ups close them. Over time this becomes a record of which kinds of calls held, for the outcomes that get looked up. Scoring has to count both ways: the patients who came back, and the admissions and tests that didn't need to happen. A hit rate on returns alone rewards admitting everyone. Two things are open:
+  - Can a call carry an expectation precise enough to be wrong, such as a probability or an expected value with a time horizon, so it can be scored for calibration?
+  - Can outcomes come from a source that doesn't depend on the doctor remembering, the way LOOP reads the hospital's own record? And is looking up a discharged patient for personal learning an authorized use where he works?
 - **Pushbacks become precedent.** When the doctor pushes back ("why blood work? like what lecrolyte abnormalities do you expect?"), the exchange is filed. On the next similar patient the five nearest precedents are retrieved, in both directions: the times the doctor refused and the times the doctor insisted. They are retrieved as cases, never compiled into rules.
 - **Nothing ships unless it passes the doctor's own record.** A change goes live only if, on the doctor's past pushbacks, it needed the doctor less, and on answers the doctor accepted, it changed almost nothing.
 
 ## Parallel, where it's real
 
-Eight personas reading one case in parallel were built and measured, and they tied one call at four to five times the compute. The parallelism an emergency department really has is **patients times time**:
-- about 18 patients a shift
-- a different patient every three minutes
-- a patient's first to last exchange about 90 minutes apart
-- 4 in 10 patients returning after other patients came between
+Eight parallel readers on one case were built and measured. They tied one call at four to five times the compute. That doesn't rule out parallel reading of one genuinely ambiguous case; our tests couldn't show it either way, and it gets its own test with headroom. The parallelism an emergency department plainly has is **patients times time**, measured in one long shift chat:
+- about 18 patients a sitting (a rough count)
+- a message every three minutes or so
+- a patient's first and last exchange a median of 89 minutes apart
+- 4 in 10 patients reappearing after others came between
 
 So the system forks across patients and across what comes back:
 - **During the wait**, each branch that would change the disposition is worked out in parallel. Each branch is a different world, not a different hat. When the result lands, code picks the branch that happened.
@@ -116,10 +128,10 @@ Per patient: the same one or two big calls as today, plus two to five small ones
 ## Privacy
 
 - **On the doctor's disk:** the raw record, the doctor's words, facts, precedents and replays, in a private folder outside any repository.
-- **To a model provider:** one patient's facts per call, never the shift. Only providers the doctor already uses for patient work.
+- **To a model provider:** one patient's facts per call, never the shift, and only through an endpoint approved for patient data.
 - **Nothing else:** short strings only to any other service, or off.
 
-For a hospital, only the runner changes, to whatever endpoint its privacy office signs.
+Sending one patient per call to a provider the doctor already uses does not by itself settle de-identification or authorization. Both have to be settled before a real-shift trial. For a hospital, the runner points at whatever endpoint its privacy office signs, and the questions of who can retrieve, retain and pool records get answered there.
 
 ## A second doctor is a folder
 
@@ -137,6 +149,7 @@ On day one the second doctor has no history, and the record works anyway because
 
 - **About half of the misses on published cases were never set aside at all.** On one call of the prompt, 7 of 15 misses never appeared in the dismissed list. Nothing here touches those yet.
 - **The results-time gain has never been measured.** Every benchmark so far gave the model the whole record at once.
-- **A naive "set aside on a guess" alarm fires on 23 of 30 notes**, nearly as often on cases it caught as on cases it missed. The filter that shows only what holds up a discharge or a time-critical treatment is what makes it usable, and it's untested.
+- **A naive "set aside on a guess" alarm fires on 23 of 30 notes** (15 that caught the diagnosis, 15 that missed it), nearly as often on catches as on misses. The filter that shows only what holds up a discharge or a time-critical treatment is what makes it usable, and it's untested.
+- **Safety on a real shift is unmeasured.** A reminder attached to the wrong patient can cause harm even when the note is perfect. A new error he never pushes back on would never show up in his corrections. The trial has to judge decisions independently, not just count pushbacks.
 
 That's why the [roadmap](../ROADMAP.md) starts with tests that can kill each part, not with code.

@@ -1,69 +1,92 @@
 # Roadmap
 
-Each part has to survive a test that can kill it before it gets built. Kill lines are written here, before anything runs. Every item is an issue on the [project board](https://github.com/FadiBahodi/ed-copilot/issues).
+First, something the physician can use on his next shift. Every other part has to beat it, on a test written before it runs. Every item is an issue on the [project board](https://github.com/users/FadiBahodi/projects/1).
 
-## M0. Kill tests, before code
+These tests can kill a bad idea. Passing one earns a bigger test, not a verdict. A sample of 30 can only see a large effect.
 
-All of these use the physician's own material or saved notes. Most cost no big-model calls.
+## M0. Usable on the next shift, with the tests running alongside
 
-| # | Test | Calls | Kill if |
+**The simple version, built first (days):**
+- tonight's patients
+- one box (paste or dictate)
+- a clean thread per patient, with his prompt unchanged
+- the note with Copy
+- one line a single call can't give: when a dangerous diagnosis is set aside on a finding nobody recorded, a question before the note
+
+This is also arm B of test 5, the strongest simple option, so building it first costs the comparison nothing. Where he types on shift has to be settled first ([his call](#decisions-that-belong-to-the-physician)).
+
+**The tests, run alongside on his own material.** Each one names its grader. A model grades every one, and he reads a blind sample of 10, because the earlier grading flipped on identical sentences.
+
+| # | Test | Calls | Dropped if |
 |---|---|---|---|
-| 1 | **Rescreen today's prompt.** The prompt changed after the benchmark ran, so the baseline moved. Run 18 hard cases × 3. | 54 | If today's prompt already catches most of them, that's the finding, and the rest of this list shrinks. |
-| 2 | **The record, on 60 of his moments.** Cut each just before his pushback. Does a line name the fact he then corrected? | 60 small, $0 | Fewer than 9 of 30, or it fires on more than 6 of 30 answers he accepted. |
-| 3 | **Called shots, on saved notes.** Is the missed diagnosis on the "still owed" list? | 0 big | Fewer than 5 of 15 misses, or a median of more than 3 lines on caught cases. |
-| 4 | **No receipt, no rule-out, on his chats.** Does the question before the note ask for the fact he corrected? Also run a refusal control. | about 150 | Fewer than 11 of 30, or it asks for what he refused in more than 9 of 30. |
-| 5 | **Open bets, three arms**, at the moment a result lands: (A) what the model actually said; (B) one clean call per patient; (C) the record plus the bet check. | about 90 | C doesn't halve A's correction rate. If C doesn't beat B by 5 of 30, ship B and drop the bet machinery. |
+| 1 | **Today's prompt, on the hard cases.** The prompt changed after the benchmark ran. Run the old and new prompts on 18 hard cases × 3, both with web search off, and check the model id on every call. The cases were chosen because one call missed them, so some improvement comes from luck alone; the old-prompt arm measures that. | 108 | Nothing is dropped. The result says how much room is left for everything below. |
+| 2 | **The record, on 60 of his moments.** Cut each exchange just before his pushback. Does a line name the fact he then corrected? | 60 small, $0 | Fewer than 9 of 30, or it fires on more than 6 of 30 answers he accepted. |
+| 3 | **Still owed, on saved notes.** Is the missed diagnosis on the list at the door? | no new runs of his prompt | Fewer than 5 of 15 misses, or a median of more than 3 lines on caught cases. The ceiling is about 7 or 8 of 15 by construction: only 4 of the 15 rested directly on a guess. |
+| 4 | **No receipt, no rule-out, on his chats.** Does the question before the note ask for the fact he corrected? Also run a refusal control. | about 150 | Fewer than 11 of 30; or it asks for what he refused in more than 9 of 30; or it doesn't beat a fresh single call by at least 8 of 30. |
+| 5 | **Open bets, three arms**, replayed on intact encounters at the moment a result lands: (A) what the model actually said; (B) the simple version, his prompt on that patient with the same information at the same moment, its own conditional lines kept; (C) the record plus the bet check. His real next message exists only for A, so a model judges B and C against his later actions, and he blind-reads 10. Include ordinary controls. Report "inconclusive" when it is. | about 90 | C doesn't halve A's correction rate. If C doesn't beat B by at least 5 of 30, B ships and the bet machinery goes. |
 | 6 | **Time Haiku 5.5.** It has never been measured. | 10 | Over 5 s for a short read. |
+| 7 | **Different starting points, on the misses that never reached the list.** Seven of 15 misses were never among the diagnoses set aside. Read those cases starting from exposures, from the timeline, or from the one finding that doesn't fit; this is the only design that ever showed a large effect, 4 of 4 against 0 of 5, on its own case. Test on new cases, never the one it was built from. | about 60 | It names the missed diagnosis no more often than his prompt alone. |
 
-## M1. The slice (days)
+The thresholds are set so that 30 cases can see a large effect, not a modest one.
 
-- The shift file, with patients and facts rebuilt from it, plus three checks in code (about 150 lines)
-- One design beside the single call: the physician's prompt unchanged, plus one small reader
-- One page:
-  - tonight's patients
-  - one box (paste or dictate)
-  - the note with Copy
-  - at most two lines above it
-- Real patient material moved out of every repository folder
+## M1. One complete decision
 
-## M2. One real shift
+One patient's decision carried end to end:
+- file his conditions
+- switch to other patients
+- take a result that arrives out of order
+- match it to the right patient and the call it answers
+- update the current note in place
+- hand off what's left
 
-Run it beside the usual chat. The note is the same by construction, so the worst case is no worse than today. What it gains that night:
-- patients that can't cross
-- the lines above the note
-- a clean record of every pushback
+The build:
+- The shift file, with patients and facts rebuilt from it, plus three checks in code. Every event is bound to an encounter, and late replies land on the right patient.
+- When he answers a question, the copyable note changes to match.
+- Doubting the case: flag a value that can't be right (a pulse of 19), a likely transcription error, or a story that doesn't hold together. It shouldn't take his correction to reopen something.
+- Demonstrated on the real device: ambiguous input, an amended result, a restart, and a fallback when a model is down.
+- Real patient material moved out of every repository folder.
+
+## M2. A shadow shift
+
+Run it beside the usual way of working on one real shift. Measure:
+- time to the right action
+- useful changes
+- errors it introduced
+
+Judge the decisions independently, not only by whether he pushed back, because a new error he never notices doesn't show up in his corrections. Check every reminder for the wrong patient. No guarantee of "no worse than today" until that's measured.
 
 ## M3. Across the shift
 
-- Results matched to their call: "as called" or "not one of your answers"
 - Branches worked out in parallel during the wait
 - "Still owed" at the door
-- Handover printed from the open calls
+- **An accepted handover:** the incoming doctor accepts each open question, and an amended result reaches its new owner after the first shift closes
 
 ## M4. After the shift
 
-- Bets settled against what happened
-- Precedents, both directions. Tested with a time split: built from earlier chats, tested on later decisions.
-- The gate: nothing ships unless it needs him less on his past pushbacks and disturbs almost nothing he accepted
+- **An outcome source that doesn't depend on his memory**, such as the hospital's own record the way [LOOP](https://humanfactors.jmir.org/2022/1/e30130) works. First settle whether looking up a discharged patient for personal learning is an authorized use where he works.
+- **Calls scored both ways:** returns, and the admissions and tests that didn't need to happen. Test whether a call can carry a probability or an expected value with a time horizon, so it can be scored for calibration and not just as a hit rate.
+- Precedents in both directions, tested with a time split: built from earlier chats and tested on later decisions. Show a later patient where the lesson helps, and a near-match where applying it would be wrong.
+- The gate: nothing ships unless it needs him less on his past pushbacks and disturbs almost nothing he accepted, checked by his blind read of a sample.
 
 ## M5. A second doctor
 
-- A doctor is a folder: their prompt, their style, their site, their precedents
-- An API runner with the prompt cached
-- A shared site file for the department
+- Their own prompt and an empty history
+- One pending result followed across doctors, shifts and an amendment
+- A second site only after ownership, outcome coverage, clinical benefit and cost hold up at the first
 
 ## Cleanup carried over from the earlier work
 
 - Freeze the board in its best state, then retire it from the working tree. It stays public in history.
 - Remove the "facts only" exam rule the physician rejected, which is still loaded on one old code path.
 - Replace stale model ids.
-- No full patient record goes to any outside classifier; short strings only, or off.
+- No full patient record goes to any outside classifier: short strings only, or off.
 
 ## Decisions that belong to the physician
 
-- Predicted findings stay "predict and flag". The open question is whether a guess may close a dangerous diagnosis without his yes.
+- Predicted findings stay "predict and flag." The open question is whether a guess may close a dangerous diagnosis without his yes.
 - Whether the fast classifier sees real patient text at all.
-- Where he types on shift: his own laptop, a hospital machine, or a phone.
-- "His findings override everything" versus his own "don't take my findings as law". The record can hold both: his exam is a seen fact, his impression is an inferred one.
+- Where he types on shift: his own laptop, a hospital machine, or a phone. This one blocks M0.
+- "His findings override everything" versus his own "dont take my findings as law". The record can hold both: his exam is a seen fact, his impression is an inferred one.
 - Whether "still owed" shows by default at discharge or only when asked.
 - Whether to delete the old voice sheet and case workspace.
+- How the public pages describe his own clinical chats.

@@ -2,13 +2,13 @@
 
 **Call it before the result.**
 
-A system for emergency medicine that writes every order, every disposition, and every dangerous diagnosis set aside down as a call before the result exists. It keeps what the doctor saw apart from what the model guessed, and it lets the result score the call.
+Emergency physicians already make the call before the result: "if the CT is normal, home." Nothing holds that call while four other patients go by, and nothing checks it when the answer lands. ED Copilot writes down every order, disposition and dangerous diagnosis set aside as a call before the result exists. It holds those calls across the shift, keeps what the doctor saw apart from what the model guessed, and checks each call when its result arrives.
 
 **[See it on the page →](https://fadibahodi.github.io/ed-copilot/)**
 
 ## Why
 
-Emergency medicine writes the note after it decides, and the chart quietly mixes what was seen with what was assumed. Five generations of multi-agent reasoning software, built and tested over 39 experiments, never beat one good call of a physician's own prompt on the note. The misses weren't missing ideas. The right diagnosis was usually named, then dismissed, often on a finding nobody had recorded.
+Emergency medicine writes the note after it decides, and the chart quietly mixes what was seen with what was assumed. Five generations of clinical reasoning software, three of them multi-agent, never showed a reliable advantage over one good call of a physician's own prompt on the note. The tests were small, so read that as "not shown." The misses weren't usually missing ideas. The right diagnosis was often proposed and then ranked down or dismissed, sometimes on a finding nobody had recorded.
 
 The physician's real shifts said where the work actually is: in the hours after the first note, when conditions are set, results land out of order, and patients interleave. One call can't hold any of that. A system can.
 
@@ -30,7 +30,13 @@ The physician's real shifts said where the work actually is: in the hours after 
 
 ## Status
 
-This is a design with a test plan, not a product. Nothing here is for patient care. Every example on the page and in these documents is invented. Real patient material never enters this repository.
+This is a design with a test plan and an interactive design prototype, not a product. Nothing here is for patient care.
+
+What's what:
+- The demo patient is invented, and the demo is scripted.
+- Short quotes are the physician's own words.
+- A few examples adapt published case reports, and the evidence page links them.
+- Real patient records never enter this repository.
 
 Built by Fadi Bahodi, an emergency physician, with AI coding agents.
 

@@ -1,6 +1,6 @@
 # Principles
 
-These come from the physician who uses it, in his words where they carry. They are lenses, not laws.
+These come from the physician who uses it, in his words where they carry. One came from the experiments and is marked. They are lenses, not laws.
 
 **It is a system, not a prompt.**
 > "COPILOT MUST NOT BE A SKILL. IT IS A SYSTEM."
@@ -9,8 +9,7 @@ These come from the physician who uses it, in his words where they carry. They a
 > "rmeember you set the tone. if its simple its going to STAY smiple."
 
 **Doubt the case.** Is the data even true?
-> "Is this chest pain actually chest pain?"
-> "Could someone have actually asked the question properly? Is there coherence in the story? Where would decoherence in the story come from?"
+> "Could someone have actually asked the question properly? Is this chest pain actually chest pain? Is there coherence in the story? Where would decoherence in the story come from?"
 
 **Every order earns its place, in both directions.**
 > "why blood work? like what lecrolyte abnormalities do you expect?"
@@ -38,7 +37,7 @@ No engine vocabulary on the page. No em dashes.
 **Answer first, depth underneath, gist early.**
 > "QUICK answers and what to do now ... though would love the stuff at the bottom as well for more OOMPH"
 
-**Different evidence, not costumes.** Eight hats on one mind are one mind. Diversity comes from different information.
+**Different evidence, not costumes** (what the experiments taught, not his words). The same mind given eight roles still converged. Diversity has to come from different information.
 
 **Judge it on cases that can show a difference.**
 - Easy cases prove nothing.

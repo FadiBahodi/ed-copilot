@@ -106,6 +106,10 @@ h2 em{font-style:italic;color:var(--seen)}
 .notebox small{display:block;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
 .notebox mark{background:none;color:var(--guess);border-bottom:1px solid rgba(255,181,71,.6)}
 .notebox.bad mark{color:var(--broke);border-color:rgba(255,95,95,.6);text-decoration:line-through}
+.notebox ins{text-decoration:none;color:var(--ink);background:rgba(91,227,160,.12);border-radius:4px;padding:0 4px}
+.notebox.fixed{border-color:rgba(91,227,160,.35)}
+.status{margin:20px 0 -12px;font:500 13px/1.5 var(--mono);color:var(--dim);max-width:640px}
+.status b{color:var(--guess);font-weight:500}
 
 .say{display:flex;flex-direction:column;gap:14px}
 .card{border-radius:14px;border:1px solid var(--line2);background:var(--panel);padding:16px 18px;opacity:0;transform:translateY(14px) scale(.985);transition:opacity .5s var(--ease),transform .5s var(--ease),border-color .4s}
@@ -193,7 +197,7 @@ h2 em{font-style:italic;color:var(--seen)}
 
 /* tests */
 .tests{display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.test{display:grid;grid-template-columns:60px 1.3fr 1fr 110px;gap:22px;padding:22px 0;border-bottom:1px solid var(--line);align-items:baseline;transition:background .25s}
+.test{display:grid;grid-template-columns:60px 1.3fr 1fr;gap:22px;padding:22px 0;border-bottom:1px solid var(--line);align-items:baseline;transition:background .25s}
 .test:hover{background:linear-gradient(90deg,transparent,rgba(255,255,255,.015),transparent)}
 @media (max-width:860px){.test{grid-template-columns:44px 1fr;gap:8px 16px}.test .kill,.test .cost{grid-column:2}}
 .test .no{font:400 34px/1 var(--serif);color:var(--faint)}
@@ -205,7 +209,7 @@ h2 em{font-style:italic;color:var(--seen)}
 @media (max-width:860px){.test .cost{text-align:left}}
 
 /* limits */
-.limits{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 40px}
 @media (max-width:860px){.limits{grid-template-columns:1fr}}
 .limit{border-left:2px solid var(--broke);padding:4px 0 4px 20px}
 .limit h4{margin:0 0 6px;font:600 17px var(--sans)}
@@ -231,7 +235,7 @@ footer p{margin:0 0 8px;max-width:640px}
     <a href="#watch">Watch one patient</a>
     <a href="#why">Why</a>
     <a href="#system">The system</a>
-    <a href="#tests">Kill tests</a>
+    <a href="#tests">Tests</a>
     <a class="gh" href="https://github.com/FadiBahodi/ed-copilot">GitHub</a>
   </nav>
 </header>
@@ -242,21 +246,22 @@ footer p{margin:0 0 8px;max-width:640px}
   <div class="wrap">
     <div class="eyebrow reveal">Emergency medicine · <b>a system, not a prompt</b></div>
     <h1 class="reveal">Call it <em>before</em><br>the result.</h1>
-    <p class="lede reveal">Every order, every disposition and every dangerous diagnosis you set aside gets written down as a call before the answer exists. <strong>What you saw stays apart from what the model guessed.</strong> When the result lands, it scores the call.</p>
+    <p class="lede reveal">You already make the call before the result: <em>if the scan is clear and the pain settles, home.</em> ED Copilot writes it down, holds it while you see four other patients, and checks it the moment the result lands. <strong>What you saw stays apart from what the model guessed.</strong></p>
+    <p class="status reveal"><b>Status:</b> a design, a test plan and a scripted prototype. Nothing here runs on real patients yet, and nothing here is for patient care.</p>
     <div class="cta reveal">
       <a class="btn hot" href="#watch">Watch one patient</a>
       <a class="btn" href="https://github.com/FadiBahodi/ed-copilot">Read the design</a>
     </div>
   </div>
-  <div class="sweepkey"><span><i style="background:var(--done)"></i>as called</span><span><i style="background:var(--broke)"></i>not one of your answers</span><span><i style="border:1.5px solid var(--guess)"></i>still owed</span></div>
+  <div class="sweepkey"><span>illustration</span><span><i style="background:var(--done)"></i>as called</span><span><i style="background:var(--broke)"></i>not one of your answers</span><span><i style="border:1.5px solid var(--guess)"></i>still owed</span></div>
   <canvas id="sweep" aria-hidden="true"></canvas>
 </section>
 
 <section id="watch">
   <div class="wrap">
-    <div class="kicker reveal">One patient · invented</div>
-    <h2 class="reveal">Watch a guess <em>try</em> to send her home.</h2>
-    <p class="sub reveal">Same paste, same note, same model. The difference is everything around the call. Step through it, or let it play.</p>
+    <div class="kicker reveal">One invented patient · scripted</div>
+    <h2 class="reveal">Watch her almost go home. <em>Twice.</em></h2>
+    <p class="sub reveal">Your prompt writes the same note it does today. What changes is everything around it over the next five hours. Step through it, or let it play. At step 3, your answer changes the note.</p>
 
     <div class="demo reveal" id="demo">
       <div class="steps" role="tablist">
@@ -269,9 +274,9 @@ footer p{margin:0 0 8px;max-width:640px}
       </div>
       <div class="stage">
         <div class="col">
-          <div class="colhead"><span>The record</span><span id="clock">14:02</span></div>
+          <div class="colhead"><span>The record</span><span id="clock">18:52</span></div>
           <div id="facts"></div>
-          <div class="notebox" id="notebox"><small>The note says</small><span id="notetext">Ruptured ectopic is not supported given normal vitals, a soft abdomen and <mark>no free fluid on ultrasound</mark>.</span></div>
+          <div class="notebox" id="notebox"><small>The note says</small><span id="notetext">Ruptured ectopic is not supported given normal vitals, a soft abdomen and <mark>no free fluid on bedside ultrasound</mark>.</span></div>
         </div>
         <div class="col">
           <div class="colhead"><span>What comes back</span><span id="took"></span></div>
@@ -286,31 +291,31 @@ footer p{margin:0 0 8px;max-width:640px}
 <section id="why">
   <div class="wrap">
     <div class="kicker reveal">The paradigm</div>
-    <p class="big reveal">Emergency medicine writes the note <em>after</em> it decides. <span class="d">A result gets read, never scored. The chart mixes what you saw with what the note assumed. And a doctor goes a whole career with almost no feedback.</span></p>
+    <p class="big reveal">You make the call <em>before</em> the result. <span class="d">Nothing holds it while four other patients go by, and nothing checks it when the answer lands.</span></p>
     <div class="fields">
-      <div class="field reveal"><h3>Weather</h3><p>Forecasters <b>file the forecast before the weather</b>, then get scored every day. That's how forecasting got good.</p></div>
+      <div class="field reveal"><h3>Weather</h3><p>Forecasters <b>write the forecast down before the weather</b>, and every forecast gets scored against what happened. The scoring is one reason forecasts got better.</p></div>
       <div class="field reveal"><h3>Aviation</h3><p>Collision alarms warn on <b>where the aircraft is heading</b>, not where it is. Every warning carries a trajectory.</p></div>
-      <div class="field reveal"><h3>The ED</h3><p>Results come back <b>within the hour, dozens of times a shift</b>. Nobody writes the call down first, so nobody keeps score.</p></div>
+      <div class="field reveal"><h3>The ED</h3><p>Results land <b>while you're with someone else</b>. Outcome feedback exists (<a href="https://humanfactors.jmir.org/2022/1/e30130">LOOP</a>), and so do AI notes linked to their source (<a href="https://support.abridge.com/hc/en-us/articles/30235128433811-Verify-a-Note-With-Linked-Evidence">Abridge</a>). What's new here: <b>your call, written before the result, held across the shift, and checked when it lands.</b></p></div>
     </div>
   </div>
 </section>
 
 <section id="learned">
   <div class="wrap">
-    <div class="kicker reveal">What 39 experiments taught us</div>
-    <h2 class="reveal">More minds were <em>not</em> the answer.</h2>
-    <p class="sub reveal">We built five generations of multi-agent reasoning software and tested every one against a single call of the physician's own prompt. This is what came back, including the parts that hurt.</p>
+    <div class="kicker reveal">What five generations of software taught us</div>
+    <h2 class="reveal">Nothing we built beat <em>his own prompt</em>, run once.</h2>
+    <p class="sub reveal">We built five generations of clinical reasoning software and tested each against a single run of the physician's own prompt. The tests were small, so a modest gain could hide in them: read this as "not shown", not "impossible". Here's what came back, including the parts that hurt.</p>
     <div class="nums">
-      <div class="num reveal"><div class="n">0</div><p>designs that beat one good call on the final note, across four case sets</p><small>Every set underpowered. Consistent absence of evidence.</small></div>
-      <div class="num reveal"><div class="n r">4–5.5×</div><p>the compute the reasoning board spent to tie it</p><small>12 of 27 hard published cases each.</small></div>
-      <div class="num reveal"><div class="n s">36/36</div><p>times the right diagnosis was named on post-cutoff NEJM cases. The misses happened after, in the dismissal.</p><small>Ranked first 25 of 36.</small></div>
-      <div class="num reveal"><div class="n g">55%</div><p>of 2,486 dismissals of dangerous diagnoses rested on a finding only the note stated</p><small>One grader's tags, not checked by a person.</small></div>
-      <div class="num reveal"><div class="n">1,799</div><p>times the physician pushed back on the model during real shifts</p><small>~715: the order hadn't earned its place. Both directions.</small></div>
-      <div class="num reveal"><div class="n g">23%</div><p>of real chart pastes carried lines the model itself wrote earlier that shift</p><small>Its old guesses, coming back as chart.</small></div>
-      <div class="num reveal"><div class="n d">23%</div><p>of his moves are bets on the disposition, with conditions: "if X, home. If not, admit."</p><small>The largest family of what he does.</small></div>
-      <div class="num reveal"><div class="n">10%</div><p>of his moves are about the note. Almost none is "think of more diagnoses."</p><small>The work is in the hours after the first note.</small></div>
+      <div class="num reveal"><div class="n">0</div><p>designs that showed a reliable gain over his prompt, run once, on the final note, across four case sets</p><small>Every set was too small to see a modest gain.</small></div>
+      <div class="num reveal"><div class="n">4–5.5×</div><p>the model time the reasoning board spent to tie it</p><small>12 of 27 hard published cases each.</small></div>
+      <div class="num reveal"><div class="n">36/36</div><p>times the right diagnosis was proposed on nine NEJM cases published after the model was trained</p><small>Ranked first 25 of 36. Ranking, not naming, was where it got lost.</small></div>
+      <div class="num reveal"><div class="n">55%</div><p>of 2,486 dangerous diagnoses set aside rested on a finding only the note stated</p><small>One grader model's tags, never checked by a person.</small></div>
+      <div class="num reveal"><div class="n">1,799</div><p>times the physician pushed back on the model during real shifts</p><small>Sorted by one model. About 715 were about whether an order earned its place, both ways.</small></div>
+      <div class="num reveal"><div class="n">23%</div><p>of chart pastes in one long shift chat carried lines matching an earlier model reply</p><small>Which were guesses and which were his findings restated wasn't measured.</small></div>
+      <div class="num reveal"><div class="n">1 in 4</div><p>of his moves in that chat set conditions on the disposition: "if X, home. If not, admit."</p><small>One chat, counted by a model, about ±20%.</small></div>
+      <div class="num reveal"><div class="n">51 s</div><p>median for his prompt to write the whole note, over 626 runs</p><small>First text at 29.6 s.</small></div>
     </div>
-    <div class="turn reveal"><p>So we stopped trying to out-think one call at the same instant. We keep the call, and build what it <em>can't have</em>: the hour that hasn't happened yet, its own guesses from an hour ago, your conditions, and what happened to the patient.</p></div>
+    <div class="turn reveal"><p>So we stopped trying to out-think his prompt in the moment. We keep it, and build what it <em>can't have</em>: what happens after the note, its own lines from an hour ago, your conditions, and what happened to the patient.</p></div>
   </div>
 </section>
 
@@ -321,10 +326,10 @@ footer p{margin:0 0 8px;max-width:640px}
     <p class="sub reveal">Your prompt still writes the note, once, unchanged. Everything else is built around it, in time.</p>
     <div class="parts">
       <div class="part reveal"><span class="i">01</span><h3>The record knows what you saw</h3><p>One file per shift, on your machine. Every fact is tagged with how it's known. Correct one fact and everything that stood on it reopens.</p><code><i class="c-seen">seen</i> · chart · <i class="c-guess">guessed</i> · <i class="c-plan">planned</i> · <i class="c-done">done</i></code></div>
-      <div class="part reveal"><span class="i">02</span><h3>No receipt, no rule&#8209;out</h3><p>A dangerous diagnosis can't be set aside on a guess without your yes. A small model that never sees the story checks whether the finding can close it at all.</p><code>Home rests on: <i class="c-guess">no free fluid</i>. Nobody recorded it. Seen?</code></div>
-      <div class="part reveal"><span class="i">03</span><h3>Call it before the result</h3><p>Each order carries its question, what we expect, and what each answer does. Results are scored as they land, by something that never saw the story.</p><code><i class="c-plan">Lactate:</i> expect &lt;2. Above 3: CT angiogram.</code></div>
+      <div class="part reveal"><span class="i">02</span><h3>No receipt, no rule&#8209;out</h3><p>A dangerous diagnosis can't be set aside on a guess without your yes. A check that never sees the story asks whether that finding could close it at all.</p><code>Home rests on: <i class="c-guess">no free fluid</i>. Nobody recorded it. Seen?</code></div>
+      <div class="part reveal"><span class="i">03</span><h3>Call it before the result</h3><p>Each order carries its question, what you expect and by when, and what each answer does. When a result lands, it's checked against what you filed, by a reader that never saw the story.</p><code><i class="c-plan">Repeat troponin at 3 h:</i> expect flat. If it rises: admit.</code></div>
       <div class="part reveal"><span class="i">04</span><h3>Still owed at the door</h3><p>At discharge: what's still standing on a guess, and any condition you set that isn't met. Said once, never blocking. Handover prints the open calls.</p><code>You said HR &lt;100 before home. <i class="c-broke">Last: 108.</i></code></div>
-      <div class="part reveal"><span class="i">05</span><h3>Settled after the shift</h3><p>Bets meet outcomes. Your pushbacks become precedent, both ways. Nothing changes unless it needs you less on your own past pushbacks.</p><code>Your home-if bets: <i class="c-done">which held</i>, <i class="c-broke">which came back</i>, and what they had in common.</code></div>
+      <div class="part reveal"><span class="i">05</span><h3>Settled after the shift</h3><p>Calls meet outcomes, counted both ways: the patients who came back and the admissions that didn't need to be. Your pushbacks become precedent. Nothing changes unless it needs you less on your own past pushbacks.</p><code>Your conditional discharges: <i class="c-done">which held</i>, <i class="c-broke">which came back</i>, and what they had in common.</code></div>
     </div>
   </div>
 </section>
@@ -332,35 +337,29 @@ footer p{margin:0 0 8px;max-width:640px}
 <section id="parallel">
   <div class="wrap">
     <div class="kicker reveal">Parallel, where it's real</div>
-    <h2 class="reveal">The fork is <em>patients × time</em>.</h2>
-    <p class="sub reveal">Eight personas reading one case tied one call at five times the cost. A real shift forks on its own. You see about 18 patients, touch a different one every three minutes, and come back to each about 90 minutes later. While you wait, every branch that would change the disposition is worked out in parallel. When the result lands, code picks the branch that happened.</p>
+    <h2 class="reveal">A shift already runs in <em>parallel</em>.</h2>
+    <p class="sub reveal">In one long shift chat: about 18 patients a sitting, a message every three minutes or so, and a median of 89 minutes between a patient's first and last exchange. While you're with the next patient, each answer that would change this one's disposition is worked out ahead. When the result lands, the plan for that answer is already waiting.</p>
     <div class="lanes reveal">
       <svg id="lanes" viewBox="0 0 1180 372" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Six invented patients over a shift: filed calls, branches worked out during the wait, and results scoring each call."></svg>
       <div class="lanekey"><span><i style="border:1.5px solid var(--plan)"></i>call filed</span><span><i style="background:var(--done)"></i>as called</span><span><i style="background:var(--broke)"></i>not one of your answers</span><span><i style="border:1.5px solid var(--guess)"></i>still owed</span><span><svg width="26" height="10" aria-hidden="true"><line x1="0" y1="5" x2="26" y2="5" stroke="#b49bff" stroke-width="1.4" stroke-dasharray="4 4"/></svg>branch worked out during the wait</span></div>
     </div>
     <div class="two">
       <div class="reveal"><h3>Built for one doctor first.</h3><p>The proving ground is one physician's shifts, corrections and conditions, because that's the only real data with headroom. Every change has to pass his own record before it goes live.</p></div>
-      <div class="reveal"><h3>Scales by folder.</h3><p>Nothing in the record is about one person. A second doctor brings their prompt and their style, and starts with an empty history. The record works on day one anyway.</p></div>
-    </div>
-    <div class="tree reveal" style="margin-top:28px"><b>profiles/</b>&lt;doctor&gt;/method.md     <i>their note prompt, verbatim</i>
-<b>profiles/</b>&lt;doctor&gt;/style.md      <i>headings, voice, sign-off</i>
-<b>profiles/</b>&lt;site&gt;/site.md        <i>what this department has at night, who to call</i>
-<b>profiles/</b>&lt;doctor&gt;/precedents    <i>the calls they made, in their words</i>
-<b>records/</b>&lt;doctor&gt;/shifts/       <i>one file per shift, on their own machine</i></div>
+      <div class="reveal"><h3>A second doctor plugs in.</h3><p>Nothing in the record is about one person. A second doctor brings their own note prompt and starts with an empty history, and the record works on day one anyway. A department adds what it has at night and who to call. The real test of scale is a handover: an open question accepted by the next doctor, and a late result that reaches them.</p></div>
   </div>
 </section>
 
 <section id="tests">
   <div class="wrap">
-    <div class="kicker reveal">Kill tests before code</div>
-    <h2 class="reveal">Every part has to <em>survive</em> first.</h2>
-    <p class="sub reveal">Kill lines are written before anything runs, on the physician's own material. Most of these cost no big-model calls.</p>
+    <div class="kicker reveal">Used on shift first, tested alongside</div>
+    <h2 class="reveal">Every part has to <em>survive</em> a test.</h2>
+    <p class="sub reveal">First comes the simple version he can use on his next shift: a clean thread per patient, his prompt unchanged. Each part after that has to earn its place against it. A model grades every test, and he reads a sample blind. Passing earns a bigger test, not a verdict. The exact lines are in the <a href="https://github.com/FadiBahodi/ed-copilot/blob/main/ROADMAP.md">roadmap</a>.</p>
     <div class="tests">
-      <div class="test reveal"><div class="no">1</div><div><h4>Rescreen today's prompt</h4><p>The prompt changed after the benchmark ran. If it now catches most hard cases, that's the finding.</p></div><div class="kill"><b>RESULT DECIDES</b>How much headroom is left for everything below.</div><div class="cost">54 calls</div></div>
-      <div class="test reveal"><div class="no">2</div><div><h4>The record, on 60 real moments</h4><p>Cut just before his pushback. Does a line name the fact he then corrected?</p></div><div class="kill"><b>KILL IF</b>Fewer than 9 of 30, or it fires on more than 6 of 30 answers he accepted.</div><div class="cost">0 big</div></div>
-      <div class="test reveal"><div class="no">3</div><div><h4>Still owed, on saved notes</h4><p>Is the missed diagnosis on the list at the door?</p></div><div class="kill"><b>KILL IF</b>Fewer than 5 of 15 misses, or more than 3 lines on a typical caught case.</div><div class="cost">0 big</div></div>
-      <div class="test reveal"><div class="no">4</div><div><h4>No receipt, no rule-out</h4><p>Does the question before the note ask for the fact he corrected? With a refusal control.</p></div><div class="kill"><b>KILL IF</b>Fewer than 11 of 30, or it asks for what he refused in more than 9 of 30.</div><div class="cost">~150</div></div>
-      <div class="test reveal"><div class="no">5</div><div><h4>Open bets, three arms</h4><p>At the moment a result lands: what the model said, one clean call per patient, or the record plus the bet check.</p></div><div class="kill"><b>KILL IF</b>It doesn't halve the corrections. If a clean call per patient does as well, ship that instead.</div><div class="cost">~90</div></div>
+      <div class="test reveal"><div class="no">1</div><div><h4>Today's prompt, on the hard cases</h4><p>The prompt changed after the benchmark ran. Old and new versions side by side, web search off for both.</p></div><div class="kill"><b>IT TELLS US</b>How much room is left for everything below.</div></div>
+      <div class="test reveal"><div class="no">2</div><div><h4>Does the record catch what he corrected?</h4><p>Stop each real exchange just before his pushback. Does a line already name the fact he then corrected?</p></div><div class="kill"><b>DROPPED IF</b>It misses most of his corrections, or flags answers he was happy with.</div></div>
+      <div class="test reveal"><div class="no">3</div><div><h4>Is the miss on the list at the door?</h4><p>On saved notes, with no new runs of his prompt.</p></div><div class="kill"><b>DROPPED IF</b>Most misses aren't on it, or the list runs long on cases it got right.</div></div>
+      <div class="test reveal"><div class="no">4</div><div><h4>Does the question before the note ask the right thing?</h4><p>Against the facts he corrected, with a check that it doesn't ask for what he refused.</p></div><div class="kill"><b>DROPPED IF</b>It rarely asks for what he corrected, or doesn't beat a fresh read of the same patient.</div></div>
+      <div class="test reveal"><div class="no">5</div><div><h4>Does holding the call beat a fresh read?</h4><p>At the moment a result lands: what the model actually said, a fresh read of that patient with everything known so far, or the held call.</p></div><div class="kill"><b>DROPPED IF</b>It doesn't clearly beat the fresh read. Then the fresh read ships and the rest goes.</div></div>
     </div>
   </div>
 </section>
@@ -370,9 +369,10 @@ footer p{margin:0 0 8px;max-width:640px}
     <div class="kicker reveal">What it doesn't fix yet</div>
     <h2 class="reveal">Said plainly.</h2>
     <div class="limits">
-      <div class="limit reveal"><h4>Half the misses were never set aside.</h4><p>On published cases, 7 of 15 misses never appeared in the dismissed list at all. Nothing here touches those yet.</p></div>
-      <div class="limit reveal"><h4>The results-time gain is unmeasured.</h4><p>Every benchmark so far handed the model the whole record at once. Nobody has scored a call against an hour that hadn't happened.</p></div>
-      <div class="limit reveal"><h4>A naive alarm would never stop.</h4><p>"Set aside on a guess" fires on 23 of 30 notes. Only what holds up a discharge or a time-critical treatment gets shown, and that filter is untested.</p></div>
+      <div class="limit reveal"><h4>Half the misses never reached the list.</h4><p>On published cases, 7 of 15 misses were never among the diagnoses set aside. Nothing here touches those yet. Reading one hard case from different starting points isn't ruled out; our tests were too small to show it either way, and it gets its own test on new cases.</p></div>
+      <div class="limit reveal"><h4>The gain when results land is unmeasured.</h4><p>Every benchmark so far handed the model the whole record at once. Nobody has checked a call against an hour that hadn't happened yet.</p></div>
+      <div class="limit reveal"><h4>A naive alarm would never stop.</h4><p>On 30 notes (15 that caught the diagnosis, 15 that missed it), "set aside on a guess" fires on 23. Only what holds up a discharge or a time-critical treatment gets shown, and that filter is untested.</p></div>
+      <div class="limit reveal"><h4>Safety on a real shift is unmeasured.</h4><p>A reminder on the wrong patient can do harm even when the note is perfect. A new error he never pushes back on would never show up in his corrections, so the trial judges decisions independently.</p></div>
     </div>
   </div>
 </section>
@@ -382,7 +382,7 @@ footer p{margin:0 0 8px;max-width:640px}
 <footer>
   <div class="wrap row">
     <div>
-      <p><b style="color:var(--ink)">ED Copilot</b> is a design with a test plan, not a product. Nothing here is for patient care. Every example on this page is invented, and real patient material never enters the repository.</p>
+      <p><b style="color:var(--ink)">ED Copilot</b> is a design, a test plan and a scripted prototype, not a product. Nothing here is for patient care. The demo patient and the shift are invented. Quotes are the physician's own words. Real patient records never enter the repository.</p>
       <p>Built by Fadi Bahodi, an emergency physician, with AI coding agents. MIT License.</p>
     </div>
     <div>
@@ -469,20 +469,35 @@ footer p{margin:0 0 8px;max-width:640px}
     {id:'vit',  t:'HR 92, BP 118/74, afebrile.', who:'triage', k:'chart'},
     {id:'abdo', t:'Abdomen soft, mild LLQ tenderness, no guarding.', who:'your exam', k:'seen'},
     {id:'hcg',  t:'Quant hCG 1,900.', who:'lab', k:'chart'},
-    {id:'us',   t:'Formal US: no intrauterine pregnancy, no adnexal mass seen.', who:'radiology report', k:'chart'},
+    {id:'us',   t:'Bedside scan: no intrauterine pregnancy seen.', who:'your words', k:'seen'},
     {id:'ff',   t:'No free fluid.', who:'written by the note', k:'guess', ghost:true},
   ];
+  const LATER = [
+    {id:'fus',  t:'Formal US: no intrauterine pregnancy, no adnexal mass, no free fluid.', who:'radiology, 20:31', k:'chart'},
+    {id:'pain', t:'Pain 7/10 after a second dose of morphine.', who:'nursing, 20:10', k:'chart'},
+  ];
+  // The note changes with what you answer at step 3, and keeps that answer through the shift.
+  const NOTE = {
+    base:   'Ruptured ectopic is not supported given normal vitals, a soft abdomen and <mark>no free fluid on bedside ultrasound</mark>.',
+    yes:    'Pregnancy of unknown location. Bedside scan: no intrauterine pregnancy, <ins>no free fluid (my scan)</ins>. <ins>Ectopic not excluded</ins>: a clear bedside scan can\'t rule it out.',
+    no:     'Pregnancy of unknown location. Bedside scan: no intrauterine pregnancy. <ins>Free fluid not assessed. Ectopic not excluded.</ins>',
+    look:   'Pregnancy of unknown location. Bedside scan: no intrauterine pregnancy. <ins>Free fluid: rescanning now, not yet seen.</ins> Ectopic not excluded.',
+    result: 'Pregnancy of unknown location. Formal US: no intrauterine pregnancy, no adnexal mass, no free fluid. <ins>Pain 7/10 after a second dose of morphine.</ins> Ectopic not excluded. <ins>Gyne review before any discharge.</ins>',
+  };
   const factsEl = document.getElementById('facts'), sayEl = document.getElementById('say');
-  FACTS.forEach(f => {
+  const factEl = (f, extra = '') => {
     const d = document.createElement('div');
-    d.className = 'fact' + (f.ghost ? ' ghost' : ''); d.id = 'f-' + f.id;
+    d.className = 'fact' + (f.ghost ? ' ghost' : '') + extra; d.id = 'f-' + f.id;
     d.innerHTML = `<div><span class="txt">${f.t}</span><span class="who">${f.who}</span></div><span class="chip ${f.k}">${f.k === 'guess' ? 'guessed' : f.k}</span>`;
-    factsEl.appendChild(d);
-  });
+    factsEl.appendChild(d); return d;
+  };
+  const build = () => { factsEl.innerHTML = ''; FACTS.forEach(f => factEl(f)); };
+  build();
   const $ = id => document.getElementById(id);
   const noteBox = $('notebox'), cap = $('caption'), clock = $('clock'), took = $('took'), nextBtn = $('next');
   const stepBtns = [...document.querySelectorAll('.step')];
-  let cur = -1, timer = null, playing = false;
+  let cur = -1, timer = null, playing = false, answer = null;
+  const ans = () => answer || 'no'; // no answer: the diagnosis stays open
 
   function card(cls, lbl, html) {
     const c = document.createElement('div');
@@ -497,81 +512,90 @@ footer p{margin:0 0 8px;max-width:640px}
   }
   function reset() {
     sayEl.innerHTML = '';
-    const nf = document.getElementById('f-new'); if (nf) nf.remove();
-    document.querySelectorAll('.fact').forEach(f => { f.className = 'fact' + (f.id === 'f-ff' ? ' ghost' : ''); const c = f.querySelector('.chip'); c.className = 'chip ' + FACTS.find(x => 'f-' + x.id === f.id).k; c.textContent = c.classList.contains('guess') ? 'guessed' : c.className.split(' ')[1]; });
+    build();
     factsEl.classList.remove('tagged');
-    noteBox.classList.remove('show', 'bad');
-    $('notetext').innerHTML = 'Ruptured ectopic is not supported given normal vitals, a soft abdomen and <mark>no free fluid on ultrasound</mark>.';
+    noteBox.classList.remove('show', 'bad', 'fixed');
+    $('notetext').innerHTML = NOTE.base;
     took.textContent = '';
   }
-  function applyResult(show) {
-    const ff = document.getElementById('f-ff'); ff.classList.remove('hot'); ff.classList.add('struck');
-    const ch = ff.querySelector('.chip'); ch.className = 'chip broke'; ch.textContent = 'wrong';
-    const nd = document.createElement('div'); nd.className = 'fact'; nd.id = 'f-new';
-    nd.innerHTML = '<div><span class="txt">Your scan: moderate free fluid in the pelvis.</span><span class="who">your words, 14:31</span></div><span class="chip seen">seen</span>';
-    factsEl.appendChild(nd);
-    if (show) requestAnimationFrame(() => requestAnimationFrame(() => nd.classList.add('show'))); else nd.classList.add('show');
-    noteBox.classList.add('bad');
+  const showAll = () => { document.querySelectorAll('.fact').forEach(f => f.classList.add('show')); factsEl.classList.add('tagged'); noteBox.classList.add('show'); };
+  function setChip(el, k, label) { const c = el.querySelector('.chip'); c.className = 'chip ' + k; c.textContent = label; }
+  function applyAnswer(a) {
+    const ff = $('f-ff'); ff.classList.remove('ghost', 'hot', 'struck'); // clear the previous answer first
+    ff.querySelector('.txt').textContent = 'No free fluid.';
+    if (a === 'yes') { ff.querySelector('.txt').textContent = 'No free fluid on your scan.'; ff.querySelector('.who').textContent = 'your words, 18:53'; setChip(ff, 'seen', 'seen'); }
+    if (a === 'no')  { ff.classList.add('struck'); ff.querySelector('.who').textContent = 'taken out of the note'; setChip(ff, 'broke', 'removed'); }
+    if (a === 'look') { ff.querySelector('.txt').textContent = 'Bedside look for free fluid.'; ff.querySelector('.who').textContent = 'you, 18:53'; setChip(ff, 'plan', 'planned'); }
+    $('notetext').innerHTML = NOTE[a]; noteBox.classList.add('fixed');
   }
-  const real = FACTS.filter(f => !f.ghost).map(f => $('f-' + f.id));
+  function applyResult(show) {
+    LATER.forEach((f, i) => {
+      const d = factEl(f);
+      if (show) setTimeout(() => d.classList.add('show'), 120 + i * 160); else d.classList.add('show');
+    });
+    $('notetext').innerHTML = NOTE.result;
+  }
 
   const STEPS = [
     () => { // paste
-      clock.textContent = '14:02'; cap.textContent = 'You paste or dictate, exactly as today. Nothing new to learn.';
-      stagger(real, 100, 140);
+      clock.textContent = '18:52'; cap.textContent = 'You paste or dictate, exactly as today. Nothing new to learn.';
+      stagger(FACTS.filter(f => !f.ghost).map(f => $('f-' + f.id)), 100, 140);
       setTimeout(() => { $('f-ff').classList.add('show'); noteBox.classList.add('show'); }, 900);
-      setTimeout(() => card('quiet', 'Your prompt, one call, unchanged', '<p>The full note arrives in your format, ready to copy into the chart.</p><p>Median 51 s. Nothing about the note changes.</p>'), 1300);
+      setTimeout(() => card('quiet', 'Your prompt, unchanged', '<p>The full note arrives in your format, ready to copy into the chart.</p><p>Median 51 s over 626 runs. The note itself doesn\'t change.</p>'), 1300);
     },
     () => { // seen
-      clock.textContent = '14:02'; cap.textContent = 'Every line is tagged with how it is known. One of them nobody ever recorded.';
+      clock.textContent = '18:52'; cap.textContent = 'Every line is tagged with how it is known. One of them nobody ever recorded.';
       document.querySelectorAll('.fact').forEach(f => f.classList.add('show')); noteBox.classList.add('show');
       setTimeout(() => factsEl.classList.add('tagged'), 150);
       setTimeout(() => $('f-ff').classList.add('hot'), 900);
-      setTimeout(() => card('guess', 'The note wrote this, not you', '<p><b>"No free fluid"</b> is in the note. It isn\'t in your words, and it isn\'t in the report you pasted.</p>'), 1200);
-      took.textContent = '+3 s';
+      setTimeout(() => card('guess', 'The note wrote this, not you', '<p><b>"No free fluid"</b> is in the note. Your scan line says no intrauterine pregnancy. It doesn\'t mention free fluid.</p>'), 1200);
     },
     () => { // receipt
-      clock.textContent = '14:03'; cap.textContent = 'A dangerous diagnosis can\'t be set aside on a guess without your yes.';
-      document.querySelectorAll('.fact').forEach(f => f.classList.add('show')); factsEl.classList.add('tagged'); $('f-ff').classList.add('hot'); noteBox.classList.add('show');
-      const c = card('guess', 'Before she goes', '<p>Home rests on: <b>no free fluid</b>. Nobody recorded free fluid. Seen?</p><div class="opts"><button class="opt" data-a="yes">Yes, I scanned</button><button class="opt" data-a="no">No</button><button class="opt" data-a="look">Look now</button></div>');
-      c.querySelectorAll('.opt').forEach(b => b.onclick = e => {
-        c.querySelectorAll('.opt').forEach(x => x.classList.remove('pick')); b.classList.add('pick'); stop();
-        const a = b.dataset.a;
-        const msg = a === 'yes' ? '<p>Then it\'s your finding, and the note says so.</p>' :
-                    a === 'no'  ? '<p>Ectopic stays open. Closes with: your scan of the pelvis, or gyne review. The note says "a consideration", never "not supported".</p>' :
-                                  '<p>Good. The call is filed below, before you look.</p>';
+      clock.textContent = '18:53'; cap.textContent = 'A dangerous diagnosis can\'t be set aside on a guess without your yes. Pick an answer and watch the note.';
+      showAll(); $('f-ff').classList.add('hot');
+      const c = card('guess', 'Before she goes', '<p>Home rests on: <b>no free fluid</b>. Your scan line doesn\'t mention it. Did you look?</p><div class="opts"><button class="opt" data-a="yes">Yes, none seen</button><button class="opt" data-a="no">No</button><button class="opt" data-a="look">Look now</button></div>');
+      const REPLY = {
+        yes:  ['done answer', 'Your finding now', '<p>The note says it\'s your scan. <b>Ectopic stays open</b>: a clear bedside scan can\'t close it at hCG 1,900.</p>'],
+        no:   ['done answer', 'Kept open', '<p>The guess is out of the note. <b>Ectopic stays open</b> until the formal scan or gyne review.</p>'],
+        look: ['plan answer', 'Filed as planned', '<p>Planned, not done. The note won\'t call it seen until you say so.</p>'],
+      };
+      const pick = (a, b) => {
+        answer = a; c.querySelectorAll('.opt').forEach(x => x.classList.toggle('pick', x === b));
+        applyAnswer(a);
         const old = sayEl.querySelector('.card.answer'); if (old) old.remove();
-        card('done answer', a === 'no' ? 'Kept open' : 'Noted', msg);
-      });
-      setTimeout(() => card('quiet', 'Checked without the story', '<p>Can normal vitals and a soft abdomen alone exclude a rupture at hCG 1,900? <b>No.</b></p><p>A small model answered with the bare pair. It never saw the note.</p>'), 700);
-      took.textContent = '+15 s';
+        card(...REPLY[a]);
+      };
+      c.querySelectorAll('.opt').forEach(b => b.onclick = () => { stop(); pick(b.dataset.a, b); });
+      if (answer) pick(answer, c.querySelector(`.opt[data-a="${answer}"]`));
+      setTimeout(() => card('quiet', 'Checked without the story', '<p>Can normal vitals and a soft abdomen exclude a rupture at hCG 1,900? <b>No.</b></p><p>Asked of a reader that never saw the note or the story.</p>'), 700);
     },
     () => { // call it
-      clock.textContent = '14:04'; cap.textContent = 'Each order carries its question and what each answer does. Written before you know.';
-      document.querySelectorAll('.fact').forEach(f => f.classList.add('show')); factsEl.classList.add('tagged'); $('f-ff').classList.add('hot'); noteBox.classList.add('show');
-      card('plan', 'Filed at 14:04', `
-        <div class="call" id="c-scan"><span class="k">Pelvis scan</span><span class="v">Question: free fluid? <b>If yes:</b> gyne now, two large-bore IVs, crossmatch. <b>If no:</b> home with ectopic precautions, repeat hCG in 48 h.</span></div>
-        <div class="call"><span class="k">Repeat hCG</span><span class="v">In 48 h. A normal rise is at least 35%. <b>If it plateaus or rises less:</b> ectopic until proven otherwise.</span></div>
-        <div class="call strike"><span class="k">CBC</span><span class="v">Changes nothing tonight on any value.</span></div>
-        <div class="call"><span class="k">Your condition</span><span class="v">"If no free fluid and pain settles, home."</span></div>`);
-      took.textContent = 'during the wait';
+      clock.textContent = '18:55'; cap.textContent = 'Each order carries its question and what each answer does, written before you know. Your conditions are held in your words.';
+      showAll(); applyAnswer(ans());
+      card('plan', 'Filed at 18:55', `
+        <div class="call"><span class="k">Pelvic US</span><span class="v">Free fluid beyond a trace, or an adnexal mass? <b>If either:</b> gyne now. <b>If moderate fluid or more:</b> two large-bore IVs, crossmatch. <b>If clear:</b> home only if your other condition holds.</span></div>
+        <div class="call"><span class="k">CBC, G&amp;S</span><span class="v">Baseline hemoglobin in case she's bleeding, Rh status, blood ready. <b>A low hemoglobin changes the plan now.</b></span></div>
+        <div class="call strike"><span class="k">Lipase</span><span class="v">LLQ pain, spotting, positive hCG: changes nothing.</span></div>
+        <div class="call"><span class="k">Repeat hCG</span><span class="v">In 48 h, early pregnancy clinic. A rise under about 35% is abnormal: a failing pregnancy or an ectopic. A normal rise doesn't exclude ectopic.</span></div>
+        <div class="call"><span class="k">Your words</span><span class="v">"if scan clear and pain settles, home. early preg clinic tmrw, repeat hCG 48h"</span></div>`);
+      took.textContent = 'held while you see others';
     },
     () => { // result
-      clock.textContent = '14:31'; cap.textContent = 'The result scores the call. The guess dies, and the branch you filed takes over.';
-      document.querySelectorAll('.fact').forEach(f => f.classList.add('show')); factsEl.classList.add('tagged'); noteBox.classList.add('show');
-      applyResult(true);
-      card('broke', 'Not what the note assumed', '<p>The rule-out at 14:02 stood on a guess. <b>Ruptured ectopic is open again</b>, and first.</p>');
-      setTimeout(() => card('done', 'As called, 14:04', '<p>Free fluid on the pelvis scan: <b>gyne now, two large-bore IVs, crossmatch.</b></p><p>You decided this half an hour ago, before you knew. Nothing had to be argued.</p>'), 700);
-      took.textContent = '3 s after the paste';
+      clock.textContent = '20:31'; cap.textContent = 'Ninety minutes and four patients later, the scan is clear. A fresh read says home. You said two things.';
+      showAll(); applyAnswer(ans()); applyResult(true);
+      card('done', 'One of your answers', '<p>Scan clear: no fluid, no mass. That\'s the branch you filed at 18:55.</p>');
+      setTimeout(() => card('guess', 'Not met yet', '<p>You also said <b>pain settles</b>. Nursing at 20:10: 7/10 after a second dose of morphine. <b>Home isn\'t ready.</b></p><p>And a clear scan at hCG 1,900 doesn\'t close ectopic.</p>'), 700);
+      setTimeout(() => card('quiet', 'What a chat loses here', '<p>A fresh read has to find your condition ninety minutes up the scroll. Here it was filed at 18:55 and checked the moment the scan landed.</p>'), 1500);
+      took.textContent = 'checked as it lands';
     },
     () => { // shift
-      clock.textContent = '21:40'; cap.textContent = 'Across the shift: three words, and the list of what is on you, with the reasons attached.';
-      document.querySelectorAll('.fact').forEach(f => f.classList.add('show')); factsEl.classList.add('tagged'); noteBox.classList.add('show'); applyResult(false);
-      card('quiet', 'You typed: "what\'s on me"', '<p>Three on you. No model call, under a second.</p>');
-      setTimeout(() => card('plan', 'Bed 6 · wrist, age 6', '<p>You said you\'d re-examine after ibuprofen. That was 50 minutes ago.</p>'), 300);
-      setTimeout(() => card('guess', 'Bed 11 · syncope, 81', '<p>Going home on "orthostatics normal". Nobody recorded orthostatics.</p>'), 600);
-      setTimeout(() => card('done', 'Bed 3 · chest pain, 54', '<p>Both your conditions are met: second troponin flat, walked without symptoms. Discharge is ready.</p>'), 900);
-      took.textContent = 'handover prints from here';
+      clock.textContent = '23:40'; cap.textContent = 'At 23:40 you type "what\'s on me". At handover the same list prints for whoever takes over, with an owner on each.';
+      showAll(); applyAnswer(ans()); applyResult(false);
+      card('quiet', 'You typed: "what\'s on me"', '<p>Three on you, read straight from the record.</p>');
+      setTimeout(() => card('guess', 'Bed 4 · pelvic pain, 29', '<p>Scan clear, pain not settled. Gyne asked at 20:40, not seen yet. <b>Yours until gyne accepts.</b></p><p>Your plan if pain settles and gyne agrees: home, early pregnancy clinic tomorrow, repeat hCG in 48 h.</p>'), 300);
+      setTimeout(() => card('guess', 'Bed 11 · syncope, 81', '<p>You said orthostatics before home. None recorded.</p>'), 600);
+      setTimeout(() => card('plan', 'Bed 6 · wrist, age 6', '<p>You said you\'d re-examine after ibuprofen. That was 35 minutes ago.</p>'), 900);
+      took.textContent = 'prints at handover';
     },
   ];
 
@@ -583,7 +607,7 @@ footer p{margin:0 0 8px;max-width:640px}
     strip.scrollTo({left: Math.max(0, stepBtns[i].offsetLeft - 24), behavior: reduce ? 'auto' : 'smooth'});
     STEPS[i]();
     nextBtn.textContent = i === STEPS.length - 1 ? 'Replay' : (playing ? 'Pause' : 'Next');
-    if (playing && i < STEPS.length - 1) timer = setTimeout(() => go(i + 1), i === 2 ? 7000 : 5600);
+    if (playing && i < STEPS.length - 1) timer = setTimeout(() => go(i + 1), i === 2 || i === 4 ? 8000 : 5600);
     if (playing && i === STEPS.length - 1) { playing = false; nextBtn.textContent = 'Replay'; }
   }
   function stop() { playing = false; clearTimeout(timer); if (cur < STEPS.length - 1) nextBtn.textContent = 'Next'; }
@@ -604,11 +628,11 @@ footer p{margin:0 0 8px;max-width:640px}
   const tx = h => X0 + (h - T0) / (T1 - T0) * (X1 - X0);
   const PTS = [
     {n:'Chest tightness, 61', in:18.2, ev:[{at:18.3,f:'plan'},{at:19.6,f:'done',br:[18.35,19.55]},{at:20.4,f:'done'}], out:20.6},
-    {n:'Pelvic pain, 29',    in:18.8, ev:[{at:18.9,f:'plan'},{at:19.4,f:'broke',br:[18.95,19.35]},{at:19.5,f:'done'}], out:19.7},
-    {n:'Weakness, 77',        in:19.4, ev:[{at:19.5,f:'plan'},{at:21.2,f:'done',br:[19.6,21.1]},{at:22.9,f:'broke',br:[21.3,22.8]},{at:23.1,f:'done'}], out:23.6},
-    {n:'Fever, 2 months',     in:20.6, ev:[{at:20.7,f:'plan'},{at:21.9,f:'done',br:[20.8,21.8]}], out:22.2},
-    {n:'Syncope, 81',         in:21.8, ev:[{at:21.9,f:'plan'},{at:23.4,f:'done',br:[22,23.3]},{at:24.2,f:'owed'}], out:24.4},
-    {n:'Wrist, 6',            in:23.0, ev:[{at:23.1,f:'plan'},{at:24.0,f:'done'},{at:24.9,f:'done',br:[24.1,24.8]}], out:25.1},
+    {n:'Pelvic pain, 29',    in:18.8, ev:[{at:18.92,f:'plan'},{at:20.52,f:'done',br:[18.97,20.47]},{at:20.6,f:'owed'},{at:23.67,f:'owed'}], out:26},
+    {n:'Weakness, 77',        in:19.4, ev:[{at:19.5,f:'plan'},{at:21.2,f:'done',br:[19.6,21.1]},{at:22.9,f:'broke',br:[21.3,22.8]},{at:23.1,f:'done'}], out:23.5},
+    {n:'Fever, 7-week-old',   in:20.6, ev:[{at:20.7,f:'plan'},{at:21.9,f:'done',br:[20.8,21.8]}], out:22.2},
+    {n:'Syncope, 81',         in:21.8, ev:[{at:21.9,f:'plan'},{at:23.4,f:'done',br:[22,23.3]},{at:23.67,f:'owed'}], out:24.4},
+    {n:'Wrist, 6',            in:23.0, ev:[{at:23.08,f:'plan'},{at:24.0,f:'done'},{at:24.9,f:'done',br:[24.1,24.8]}], out:25.1},
   ];
   const C = {plan:'#b49bff', done:'#5be3a0', broke:'#ff5f5f', owed:'#ffb547'};
   const top = 40, gapY = 58;
