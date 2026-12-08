@@ -1,5 +1,7 @@
 # Roadmap
 
+> **2026-12-08: the design changed to [The look](design/THE_LOOK.md).** The first steps are now its five Monday tests, which need nothing built: say "double", ask the medics one thing, replay 20 old cases, sort 20 overturned stories, and two charts with one charge nurse. The milestones below predate the change and will be re-cut around the five ideas.
+
 First, something the physician can use on his next shift. Every other part has to beat it, on a test written before it runs. Every item is an issue on the [project board](https://github.com/users/FadiBahodi/projects/1).
 
 These tests can kill a bad idea. Passing one earns a bigger test, not a verdict. A sample of 30 can only see a large effect.

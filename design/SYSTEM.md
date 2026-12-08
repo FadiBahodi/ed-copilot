@@ -1,5 +1,7 @@
 # The system
 
+> **Superseded on 2026-12-08 by [The look](THE_LOOK.md).** This was the earlier design, "call it before the result". It is kept for history. Some of its parts live on inside the new one: the seen/told marking became the last look, and "call it before the result" became "And if it's up?" and the expected hours of a diagnosis.
+
 ED Copilot is a system, not a prompt. A prompt writes a note. A system remembers what was decided, what it rested on, and what came back.
 
 ## The claim

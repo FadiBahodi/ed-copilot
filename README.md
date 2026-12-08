@@ -1,43 +1,42 @@
 # ED Copilot
 
-**Call it before the result.**
+**Minds read. People look.**
 
-Emergency physicians already make the call before the result: "if the CT is normal, home." Nothing holds that call while four other patients go by, and nothing checks it when the answer lands. ED Copilot writes down every order, disposition and dangerous diagnosis set aside as a call before the result exists. It holds those calls across the shift, keeps what the doctor saw apart from what the model guessed, and checks each call when its result arrives.
+A mind on every patient in the emergency department, so the man who walks in at midnight can change what you do for the woman you sent home at ten.
 
-**[See it on the page →](https://fadibahodi.github.io/ed-copilot/)**
+The minds read every chart, every result and every word anyone says. None of them can put a hand on a belly. So their whole job is to get the right eyes on the right patient at the right minute, with what they should find written down first and what happens next already filed. The unit of emergency medicine stops being the note and becomes the look.
 
-## Why
+**[Watch one night on the page →](https://fadibahodi.github.io/ed-copilot/)**
 
-Emergency medicine writes the note after it decides, and the chart quietly mixes what was seen with what was assumed. Five generations of clinical reasoning software, three of them multi-agent, never showed a reliable advantage over one good call of a physician's own prompt on the note. The tests were small, so read that as "not shown." The misses weren't usually missing ideas. The right diagnosis was often proposed and then ranked down or dismissed, sometimes on a finding nobody had recorded.
+## Five ways to aim a look
 
-The physician's real shifts said where the work actually is: in the hours after the first note, when conditions are set, results land out of order, and patients interleave. One call can't hold any of that. A system can.
+1. **Not behaving like.** When you say a diagnosis, it writes down its next two hours. The alarm is your own diagnosis coming apart.
+2. **The last look.** Every sentence says who saw it and when: seen, told, or not looked at. The board is sorted by the oldest look a decision rests on, and the patient takes the next look at home.
+3. **The night built backward.** You book your own pile-ups. Lay tonight's bookings on one clock, start at the hardest crossing, and ask once: "if both, who gets you?"
+4. **Between charts.** Patients aren't separate. Charts are. Minds that ask each other questions see the couple, the building and the bad batch.
+5. **The jar.** Two hundred people in the building are looking. Twelve plain questions, fed by whoever has time, never scored.
 
-## The five parts
-
-1. **The record knows what you saw.** Every fact is tagged seen, chart, guessed, planned or done.
-2. **No receipt, no rule-out.** A dangerous diagnosis can't be set aside on a guess without the doctor's yes.
-3. **Call it before the result.** Every order carries its question, what we expect, and what each answer does.
-4. **Still owed at the door.** Unpaid rule-outs and unmet conditions get said once, at discharge and at handover.
-5. **Settled after the shift.** Bets meet outcomes; pushbacks become precedent; nothing ships unless it passes the doctor's own record.
+They turned out to be one machine. Each covers another's blind side.
 
 ## Read more
 
-- [The system](design/SYSTEM.md): parts, models, privacy, and how a second doctor plugs in
-- [The evidence](design/EVIDENCE.md): what was tried, what it showed, and what we withdrew
+- [The look](design/THE_LOOK.md): the design, the minds, and five tests to run on Monday with nothing built
+- [The evidence](design/EVIDENCE.md): what earlier experiments on finished cases taught
 - [Principles](design/PRINCIPLES.md)
-- [Roadmap](ROADMAP.md): kill tests before code
+- [Roadmap](ROADMAP.md)
+- [The earlier design](design/SYSTEM.md), "call it before the result", superseded on 2026-12-08 and kept for history
 - Earlier work: [clinical-live](https://github.com/FadiBahodi/clinical-live)
 
 ## Status
 
-This is a design with a test plan and an interactive design prototype, not a product. Nothing here is for patient care.
+This is a design and a plan to test it on real shifts, not a product. Nothing here is for patient care.
 
 What's what:
-- The demo patient is invented, and the demo is scripted.
+- Every patient on the page and in the design is invented, and the night on the page is scripted.
 - Short quotes are the physician's own words.
-- A few examples adapt published case reports, and the evidence page links them.
+- Patient-facing pieces, and anything that texts staff or crews, need the hospital's yes before they exist.
 - Real patient records never enter this repository.
 
-Built by Fadi Bahodi, an emergency physician, with AI coding agents.
+Built by Fadi Bahodi, an emergency physician, with AI agents.
 
 MIT License.

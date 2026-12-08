@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ED Copilot</title>
-<meta name="description" content="A system for emergency medicine that writes every call down before the result exists, keeps what you saw apart from what the model guessed, and lets the result keep score.">
+<meta name="description" content="A mind on every patient in the emergency department. The minds read everything and look at nothing, so their job is to get the right eyes on the right patient at the right minute.">
 <meta name="theme-color" content="#06080b">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
 :root{
   --bg:#06080b; --bg2:#0b0f14; --panel:#0f141b; --line:#1b232d; --line2:#26313d;
   --ink:#eef2f6; --ink2:#c3ccd6; --dim:#8693a1; --faint:#5b6773;
-  --seen:#7cd4ff; --chart:#b8c2cc; --guess:#ffb547; --plan:#b49bff; --done:#5be3a0; --broke:#ff5f5f;
+  --seen:#7cd4ff; --told:#b8c2cc; --due:#ffb547; --filed:#b49bff; --ok:#5be3a0; --bad:#ff5f5f;
   --serif:"Instrument Serif", Georgia, serif;
   --sans:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -24,7 +24,7 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-::selection{background:rgba(255,181,71,.28)}
+::selection{background:rgba(124,212,255,.28)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 @media (max-width:640px){.wrap{padding:0 16px}}
 
@@ -33,190 +33,189 @@ a{color:inherit}
 .bar.scrolled{border-bottom-color:var(--line)}
 .bar *{pointer-events:auto}
 .mark{font:600 14px var(--sans);letter-spacing:.02em;text-decoration:none;display:flex;gap:10px;align-items:center}
-.mark i{width:9px;height:9px;border-radius:50%;background:var(--done);box-shadow:0 0 12px var(--done);animation:beat 2.4s var(--ease) infinite}
+.mark i{width:9px;height:9px;border-radius:50%;background:var(--seen);box-shadow:0 0 12px var(--seen);animation:beat 2.4s var(--ease) infinite}
 @keyframes beat{0%,100%{opacity:1;transform:scale(1)}12%{transform:scale(1.5)}24%{transform:scale(1)}}
 .bar nav{display:flex;gap:22px;font-size:14px;color:var(--dim)}
 .bar nav a{text-decoration:none;transition:color .2s}
 .bar nav a:hover{color:var(--ink)}
-@media (max-width:720px){.bar nav a:not(.gh){display:none}}
+@media (max-width:760px){.bar nav a:not(.gh){display:none}}
 
 /* hero */
-.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;position:relative;padding:120px 0 80px}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;position:relative;padding:120px 0 200px}
 .eyebrow{font:500 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:28px}
-.eyebrow b{color:var(--guess);font-weight:500}
-h1{font:400 clamp(56px,10.5vw,150px)/.92 var(--serif);letter-spacing:-.02em;margin:0 0 36px}
-h1 em{font-style:italic;color:var(--guess);text-shadow:0 0 40px rgba(255,181,71,.25)}
-.lede{font-size:clamp(19px,2.1vw,24px);line-height:1.5;color:var(--ink2);max-width:760px;margin:0}
-.lede strong{color:var(--ink);font-weight:600}
-.cta{display:flex;gap:14px;margin-top:44px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font:600 15px var(--sans);text-decoration:none;border:1px solid var(--line2);background:var(--panel);transition:transform .18s var(--ease),border-color .2s,background .2s,box-shadow .2s}
+.eyebrow b{color:var(--seen);font-weight:500}
+h1{font:400 clamp(60px,11vw,156px)/.92 var(--serif);letter-spacing:-.02em;margin:0 0 36px}
+h1 em{font-style:italic;color:var(--seen);text-shadow:0 0 44px rgba(124,212,255,.28)}
+.lede{font-size:clamp(20px,2.2vw,26px);line-height:1.45;color:var(--ink);max-width:820px;margin:0 0 18px}
+.lede2{font-size:clamp(17px,1.6vw,19px);line-height:1.6;color:var(--ink2);max-width:760px;margin:0}
+.status{margin:28px 0 0;font:500 13px/1.5 var(--mono);color:var(--dim);max-width:680px}
+.status b{color:var(--due);font-weight:500}
+.cta{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font:600 15px var(--sans);text-decoration:none;border:1px solid var(--line2);background:var(--panel);transition:transform .18s var(--ease),border-color .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-2px);border-color:#3a4756;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .btn.hot{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.hot:hover{box-shadow:0 10px 40px rgba(238,242,246,.18)}
-#sweep{position:absolute;left:0;right:0;bottom:26px;height:120px;width:100%;opacity:.95;pointer-events:none;z-index:0}
 .hero .wrap{position:relative;z-index:1}
-.sweepkey{position:absolute;right:24px;bottom:150px;display:flex;gap:16px;font:500 12px var(--mono);color:var(--faint)}
-.sweepkey span{display:flex;gap:7px;align-items:center}
-.sweepkey i{width:8px;height:8px;border-radius:50%}
-@media (max-width:720px){.sweepkey{display:none}}
+
+/* hero board */
+.hboard{position:absolute;left:0;right:0;bottom:40px;z-index:0}
+.hcells{display:grid;grid-template-columns:repeat(18,1fr);gap:8px}
+@media (max-width:760px){.hcells{grid-template-columns:repeat(9,1fr)}.hcells .hc:nth-child(n+10){display:none}}
+.hc{border:1px solid var(--line);border-radius:10px;padding:9px 8px 8px;background:rgba(11,15,20,.7);font:500 10.5px var(--mono);color:var(--faint);display:flex;flex-direction:column;gap:7px;transition:border-color .6s var(--ease),background .6s var(--ease)}
+.hc i{display:block;height:4px;border-radius:4px;background:var(--line2);transition:background .6s var(--ease),box-shadow .6s var(--ease)}
+.hc.ok i{background:var(--ok)} .hc.due i{background:var(--due)} .hc.seen i{background:var(--seen);box-shadow:0 0 12px var(--seen)} .hc.bad i{background:var(--bad);box-shadow:0 0 12px var(--bad)}
+.hc.seen{border-color:rgba(124,212,255,.4)} .hc.bad{border-color:rgba(255,95,95,.45)}
+.hkey{display:flex;gap:18px;justify-content:flex-end;margin-top:12px;font:500 12px var(--mono);color:var(--faint);flex-wrap:wrap}
+.hkey span{display:flex;gap:7px;align-items:center}
+.hkey i{width:8px;height:8px;border-radius:50%}
 
 /* sections */
 section{padding:120px 0;position:relative;scroll-margin-top:24px}
-.demo{scroll-margin-top:72px}
 .kicker{font:500 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:18px}
 h2{font:400 clamp(40px,6vw,80px)/1 var(--serif);letter-spacing:-.015em;margin:0 0 28px}
 h2 em{font-style:italic;color:var(--seen)}
-.sub{font-size:20px;color:var(--ink2);max-width:720px;margin:0 0 56px}
+.sub{font-size:20px;color:var(--ink2);max-width:740px;margin:0 0 56px}
 .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .js .reveal.in{opacity:1;transform:none}
 
 /* demo */
-.demo{border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,var(--bg2),var(--bg));overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.5)}
+.demo{border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,var(--bg2),var(--bg));overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.5);scroll-margin-top:72px}
 .steps{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .steps::-webkit-scrollbar{display:none}
-.step{flex:1;min-width:120px;padding:16px 18px;background:none;border:0;color:var(--faint);font:500 13px var(--sans);text-align:left;cursor:pointer;position:relative;transition:color .25s}
-.step b{display:block;font:500 11px var(--mono);letter-spacing:.1em;margin-bottom:3px;color:var(--faint)}
+.step{flex:1;min-width:66px;padding:14px 10px 12px;background:none;border:0;color:var(--faint);font:500 12px var(--mono);cursor:pointer;position:relative;transition:color .25s;text-align:center}
 .step:hover{color:var(--ink2)}
 .step.on{color:var(--ink)}
-.step.on b{color:var(--guess)}
-.step::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--guess);transition:width .3s var(--ease)}
+.step.spk{color:var(--dim)}
+.step.spk::before{content:"";position:absolute;top:6px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--seen)}
+.step.on.spk{color:var(--seen)}
+.step::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--seen);transition:width .3s var(--ease)}
 .step.on::after{width:100%}
 .step.done::after{width:100%;background:var(--line2)}
-.stage{display:grid;grid-template-columns:1.05fr 1fr;min-height:520px}
-@media (max-width:880px){.stage{grid-template-columns:1fr}}
-.col{padding:28px 30px}
+.stage{display:grid;grid-template-columns:1fr 1.05fr;min-height:560px}
+@media (max-width:900px){.stage{grid-template-columns:1fr}}
+.col{padding:26px 28px}
 .col+.col{border-left:1px solid var(--line)}
-@media (max-width:880px){.col+.col{border-left:0;border-top:0;border-bottom:1px solid var(--line)}.stage .col:last-child{order:-1}.col{padding:22px 18px}}
-.colhead{display:flex;justify-content:space-between;align-items:baseline;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:18px}
-.colhead span:last-child{letter-spacing:0;text-transform:none;color:var(--faint)}
-.fact{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:11px 0;border-bottom:1px dashed var(--line);font:400 14.5px/1.45 var(--mono);color:var(--ink2);opacity:0;transform:translateX(-10px);transition:opacity .5s var(--ease),transform .5s var(--ease),color .4s}
-.fact.show{opacity:1;transform:none}
-.fact .who{font:500 11px var(--sans);color:var(--faint);display:block;margin-top:2px}
-.chip{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;opacity:0;transform:scale(.85);transition:opacity .35s var(--ease),transform .35s var(--ease),color .35s,background .35s}
-.tagged .chip{opacity:1;transform:none}
-.chip.seen{color:var(--seen)} .chip.chart{color:var(--chart)} .chip.guess{color:var(--guess)} .chip.plan{color:var(--plan)} .chip.done{color:var(--done)} .chip.broke{color:var(--broke)}
-.fact.hot{color:var(--ink)}
-.fact.hot .chip.guess{background:rgba(255,181,71,.12);animation:pulse 1.6s var(--ease) infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,181,71,.35)}50%{box-shadow:0 0 0 7px rgba(255,181,71,0)}}
-.fact.ghost{color:var(--guess)}
-.fact.struck{color:var(--broke)}
-.fact.struck .txt{text-decoration:line-through;text-decoration-color:rgba(255,95,95,.7)}
-.notebox{margin-top:22px;padding:16px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font:400 15px/1.55 var(--sans);color:var(--ink2);opacity:0;transition:opacity .5s var(--ease)}
-.notebox.show{opacity:1}
-.notebox small{display:block;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
-.notebox mark{background:none;color:var(--guess);border-bottom:1px solid rgba(255,181,71,.6)}
-.notebox.bad mark{color:var(--broke);border-color:rgba(255,95,95,.6);text-decoration:line-through}
-.notebox ins{text-decoration:none;color:var(--ink);background:rgba(91,227,160,.12);border-radius:4px;padding:0 4px}
-.notebox.fixed{border-color:rgba(91,227,160,.35)}
-.status{margin:20px 0 -12px;font:500 13px/1.5 var(--mono);color:var(--dim);max-width:640px}
-.status b{color:var(--guess);font-weight:500}
+@media (max-width:900px){.col+.col{border-left:0;border-bottom:1px solid var(--line)}.stage .col:last-child{order:-1}.col{padding:20px 16px}}
+.colhead{display:flex;justify-content:space-between;align-items:baseline;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+.colhead span:last-child{letter-spacing:0;text-transform:none}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:9px 10px;margin:0 -10px;border-radius:10px;border-bottom:1px dashed var(--line);transition:background .5s var(--ease)}
+.row:last-child{border-bottom:0}
+.row .who{font:500 13.5px/1.35 var(--sans);color:var(--ink)}
+.row .who small{font:400 12.5px var(--sans);color:var(--dim)}
+.row .sub2{grid-column:1/-1;font:400 12px/1.4 var(--mono);color:var(--faint);min-height:1em;transition:color .5s}
+.row.hot{background:rgba(124,212,255,.06)}
+.row.hot .sub2{color:var(--ink2)}
+.chip{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;color:var(--faint);transition:color .4s,background .4s}
+.chip.ok{color:var(--ok)} .chip.due{color:var(--due)} .chip.told{color:var(--told)} .chip.filed{color:var(--filed)} .chip.seen{color:var(--seen)} .chip.bad{color:var(--bad);background:rgba(255,95,95,.1)}
+.chip.flash{animation:flash 1.2s var(--ease)}
+@keyframes flash{0%{transform:scale(.8);opacity:.2}60%{transform:scale(1.08)}100%{transform:none;opacity:1}}
 
-.say{display:flex;flex-direction:column;gap:14px}
-.card{border-radius:14px;border:1px solid var(--line2);background:var(--panel);padding:16px 18px;opacity:0;transform:translateY(14px) scale(.985);transition:opacity .5s var(--ease),transform .5s var(--ease),border-color .4s}
-.card.show{opacity:1;transform:none}
-.card .lbl{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;display:flex;gap:8px;align-items:center}
-.card .lbl i{width:7px;height:7px;border-radius:50%;background:currentColor}
-.card p{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink)}
-.card p+p{margin-top:6px;color:var(--ink2);font-size:14.5px}
-.card.guess{border-color:rgba(255,181,71,.45)} .card.guess .lbl{color:var(--guess)}
-.card.plan .lbl{color:var(--plan)}
-.card.broke{border-color:rgba(255,95,95,.5)} .card.broke .lbl{color:var(--broke)}
-.card.done{border-color:rgba(91,227,160,.45)} .card.done .lbl{color:var(--done)}
-.card.quiet .lbl{color:var(--dim)}
-.opts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.opt{font:600 13px var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
-.opt:hover{border-color:var(--ink2);transform:translateY(-1px)}
-.opt.pick{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.call{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-top:1px dashed var(--line);font-size:14.5px;line-height:1.45}
-.call:first-of-type{border-top:0}
-.call .k{font:500 12px var(--mono);color:var(--plan);padding-top:2px;min-width:92px}
-.call .v{color:var(--ink2)}
-.call .v b{color:var(--ink);font-weight:600}
-.call.strike .v{color:var(--faint);text-decoration:line-through}
-.call.hit .k{color:var(--done)}
-.call.hit .v b{color:var(--done)}
-.ctl{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-top:1px solid var(--line);font:500 13px var(--sans);color:var(--faint)}
+.ev{opacity:0;transform:translateY(12px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.ev.show{opacity:1;transform:none}
+.ev .tag{display:inline-flex;gap:8px;align-items:center;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.ev .tag i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ev h3{font:400 clamp(26px,2.6vw,34px)/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.005em}
+.ev p{margin:0 0 12px;font-size:15.5px;line-height:1.6;color:var(--ink2)}
+.ev p b{color:var(--ink);font-weight:600}
+.ev q{quotes:none;color:var(--ink)}
+.ev .grey{display:block;margin:10px 0 12px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line2);font:400 13px/1.6 var(--mono);color:var(--dim)}
+.ev .filedline{display:block;margin-top:4px;font:500 12px/1.5 var(--mono);color:var(--told)}
+.ear{border:1px solid rgba(124,212,255,.38);border-radius:16px;padding:18px 20px;background:radial-gradient(120% 140% at 0% 0%,rgba(124,212,255,.09),transparent 60%),var(--panel)}
+.ear .tag{color:var(--seen)}
+.ear h3{color:var(--ink)}
+.t-jar{color:#f0c27a} .t-between{color:var(--filed)} .t-last{color:var(--seen)} .t-back{color:var(--ok)} .t-like{color:var(--due)}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;border-top:1px solid var(--line);font:500 13px var(--sans);color:var(--faint)}
+.ctl .btns{display:flex;gap:8px}
 .ctl button{font:600 13px var(--sans);background:none;border:1px solid var(--line2);color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer;transition:border-color .2s,transform .15s}
 .ctl button:hover{border-color:var(--ink2);transform:translateY(-1px)}
 .ctl .note{font-style:italic}
+@media (max-width:640px){.ctl .note{display:none}.ctl{justify-content:flex-end}}
 
-/* manifesto */
-.big{font:400 clamp(34px,4.6vw,62px)/1.12 var(--serif);letter-spacing:-.01em;max-width:1000px;margin:0}
-.big em{font-style:italic;color:var(--guess)}
+/* twice */
+.twice{margin-top:40px;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.twice .head,.twice .tr{display:grid;grid-template-columns:1fr 1.2fr 1.2fr}
+.twice .head{background:var(--bg2);font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.twice .head div,.twice .tr div{padding:14px 18px}
+.twice .tr{border-top:1px solid var(--line);font-size:15px}
+.twice .tr div:first-child{color:var(--ink);font-weight:600}
+.twice .tr div:nth-child(2){color:var(--dim)}
+.twice .tr div:nth-child(3){color:var(--ink)}
+.twice .head div:nth-child(3){color:var(--seen)}
+@media (max-width:760px){.twice .head{display:none}.twice .tr{grid-template-columns:1fr}.twice .tr div{padding:6px 16px}.twice .tr div:first-child{padding-top:16px}.twice .tr div:last-child{padding-bottom:16px}.twice .tr div:nth-child(2)::before{content:"Without it: ";color:var(--faint)}.twice .tr div:nth-child(3)::before{content:"As it ran: ";color:var(--seen)}}
+
+/* paradigm */
+.big{font:400 clamp(36px,5vw,68px)/1.08 var(--serif);letter-spacing:-.01em;max-width:1040px;margin:0}
+.big em{font-style:italic;color:var(--seen)}
 .big .d{color:var(--faint)}
-.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:64px}
-@media (max-width:860px){.fields{grid-template-columns:1fr}}
-.field{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--bg2);transition:transform .25s var(--ease),border-color .25s}
-.field:hover{transform:translateY(-3px);border-color:var(--line2)}
-.field h3{font:600 13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
-.field p{margin:0;color:var(--ink2);font-size:16px}
-.field p b{color:var(--ink);font-weight:600}
+.becomes{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:56px}
+@media (max-width:960px){.becomes{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.becomes{grid-template-columns:1fr}}
+.becomes div{background:var(--bg);padding:26px 24px;transition:background .3s}
+.becomes div:hover{background:var(--bg2)}
+.becomes h3{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+.becomes p{margin:0;font:400 22px/1.3 var(--serif);color:var(--ink)}
+.quote{margin:56px 0 0;padding-left:22px;border-left:2px solid var(--seen);font:400 clamp(22px,2.4vw,30px)/1.35 var(--serif);color:var(--ink);max-width:820px}
+.quote cite{display:block;margin-top:10px;font:500 13px var(--mono);font-style:normal;color:var(--faint)}
+.fileline{margin-top:48px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);padding:20px 22px}
+.fileline small{display:block;font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+.fileline .cells{display:flex;flex-wrap:wrap;gap:6px}
+.fileline .cells span{font:400 13px/1.3 var(--mono);padding:8px 11px;border-radius:8px;border:1px solid var(--line2);color:var(--ink2)}
+.fileline .cells span.k{color:var(--seen);border-color:rgba(124,212,255,.35)}
+.fileline .cells span.v{color:var(--due);border-color:rgba(255,181,71,.35)}
 
-/* numbers */
-.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-@media (max-width:960px){.nums{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:520px){.nums{grid-template-columns:1fr}}
-.num{background:var(--bg);padding:30px 26px 28px;transition:background .3s}
-.num:hover{background:var(--bg2)}
-.num .n{font:400 clamp(48px,5.4vw,76px)/1 var(--serif);letter-spacing:-.02em;margin-bottom:14px}
-.num .n.g{color:var(--guess)} .num .n.s{color:var(--seen)} .num .n.r{color:var(--broke)} .num .n.d{color:var(--done)}
-.num p{margin:0;font-size:15px;color:var(--ink2);line-height:1.5}
-.num small{display:block;margin-top:10px;font:400 12px/1.45 var(--mono);color:var(--faint)}
-.turn{margin-top:56px;padding:32px 34px;border-radius:18px;border:1px solid rgba(124,212,255,.28);background:radial-gradient(120% 140% at 0% 0%,rgba(124,212,255,.08),transparent 60%),var(--bg2)}
-.turn p{margin:0;font:400 clamp(22px,2.6vw,32px)/1.3 var(--serif);color:var(--ink)}
-.turn p em{color:var(--seen)}
+/* five */
+.five{display:flex;flex-direction:column;gap:18px}
+.way{display:grid;grid-template-columns:240px 1fr 1fr;gap:28px;border:1px solid var(--line);border-radius:20px;padding:28px 30px;background:var(--bg2);transition:border-color .3s,transform .3s var(--ease)}
+.way:hover{border-color:var(--line2);transform:translateY(-2px)}
+@media (max-width:960px){.way{grid-template-columns:1fr;gap:14px;padding:22px 20px}}
+.way .n{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.way h3{font:400 34px/1.02 var(--serif);margin:0 0 10px}
+.way .line{margin:0;font-size:15px;color:var(--ink2)}
+.way .body p{margin:0 0 10px;font-size:15.5px;color:var(--ink2)}
+.way .body p b{color:var(--ink);font-weight:600}
+.way .ex{font:400 14px/1.6 var(--mono);color:var(--ink2);padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.way .ex b{color:var(--ink);font-weight:500}
+.way .grows{margin-top:12px;font-size:14.5px;color:var(--ink2)}
+.way .grows b{display:block;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
 
-/* parts */
-.parts{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-@media (max-width:1100px){.parts{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:600px){.parts{grid-template-columns:1fr}}
-.part{border:1px solid var(--line);border-radius:18px;padding:24px 22px 22px;background:var(--bg2);display:flex;flex-direction:column;gap:12px;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
-.part:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 20px 50px rgba(0,0,0,.45)}
-.part .i{font:500 12px var(--mono);color:var(--faint)}
-.part h3{font:400 30px/1.05 var(--serif);margin:0}
-.part p{margin:0;font-size:15px;color:var(--ink2)}
-.part code{margin-top:auto;display:block;font:400 12.5px/1.5 var(--mono);color:var(--ink2);padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
-.part code i{font-style:normal}
-.c-seen{color:var(--seen)} .c-guess{color:var(--guess)} .c-plan{color:var(--plan)} .c-done{color:var(--done)} .c-broke{color:var(--broke)}
+/* minds */
+.minds{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.mind{display:grid;grid-template-columns:180px 1fr;gap:22px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline}
+@media (max-width:760px){.mind{grid-template-columns:1fr;gap:4px}}
+.mind .m{font:500 14px var(--mono);color:var(--seen)}
+.mind p{margin:0;color:var(--ink2);font-size:16px}
+.mind p b{color:var(--ink);font-weight:600}
+.rule{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:860px){.rule{grid-template-columns:1fr}}
+.rule div{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg2)}
+.rule h4{margin:0 0 6px;font:400 26px/1.1 var(--serif)}
+.rule p{margin:0;color:var(--ink2);font-size:15px}
 
-/* lanes */
-.lanes{border:1px solid var(--line);border-radius:20px;background:var(--bg2);padding:24px 0 12px;overflow-x:auto;overflow-y:hidden}
-#lanes{width:100%;min-width:760px;height:auto;display:block}
-.lanekey{display:flex;flex-wrap:wrap;gap:18px;padding:12px 26px 6px;font:500 12px var(--mono);color:var(--faint)}
-.lanekey span{display:flex;gap:8px;align-items:center}
-.lanekey i{display:inline-block;width:10px;height:10px;border-radius:50%}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:56px}
-@media (max-width:860px){.two{grid-template-columns:1fr}}
-.two h3{font:400 30px/1.1 var(--serif);margin:0 0 10px}
-.two p{margin:0;color:var(--ink2)}
+/* monday */
+.tries{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (max-width:860px){.tries{grid-template-columns:1fr}}
+.try{border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--bg2);display:flex;flex-direction:column;gap:10px;transition:border-color .3s,transform .3s var(--ease)}
+.try:hover{border-color:var(--line2);transform:translateY(-3px)}
+.try .w{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.try h4{margin:0;font:400 28px/1.1 var(--serif)}
+.try p{margin:0;color:var(--ink2);font-size:15.5px}
+.try .count{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font:400 13.5px/1.5 var(--mono);color:var(--ink2)}
+.try .count b{color:var(--ok);font-weight:500}
+.smallest{margin-top:40px;padding:30px 32px;border-radius:18px;border:1px solid rgba(124,212,255,.28);background:radial-gradient(120% 140% at 0% 0%,rgba(124,212,255,.08),transparent 60%),var(--bg2)}
+.smallest h3{margin:0 0 10px;font:400 30px/1.1 var(--serif)}
+.smallest p{margin:0;color:var(--ink2)}
 
-/* folder */
-.tree{font:400 15px/1.9 var(--mono);color:var(--ink2);border:1px solid var(--line);border-radius:18px;padding:26px 28px;background:var(--bg2);overflow-x:auto;white-space:pre}
-.tree b{color:var(--ink);font-weight:500}
-.tree i{font-style:normal;color:var(--faint)}
-
-/* tests */
-.tests{display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.test{display:grid;grid-template-columns:60px 1.3fr 1fr;gap:22px;padding:22px 0;border-bottom:1px solid var(--line);align-items:baseline;transition:background .25s}
-.test:hover{background:linear-gradient(90deg,transparent,rgba(255,255,255,.015),transparent)}
-@media (max-width:860px){.test{grid-template-columns:44px 1fr;gap:8px 16px}.test .kill,.test .cost{grid-column:2}}
-.test .no{font:400 34px/1 var(--serif);color:var(--faint)}
-.test h4{margin:0 0 4px;font:600 17px var(--sans)}
-.test p{margin:0;color:var(--ink2);font-size:15px}
-.test .kill{font-size:14.5px;color:var(--ink2)}
-.test .kill b{display:block;font:600 11px var(--mono);letter-spacing:.12em;color:var(--broke);margin-bottom:3px}
-.test .cost{font:500 13px var(--mono);color:var(--dim);text-align:right}
-@media (max-width:860px){.test .cost{text-align:left}}
-
-/* limits */
-.limits{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 40px}
-@media (max-width:860px){.limits{grid-template-columns:1fr}}
-.limit{border-left:2px solid var(--broke);padding:4px 0 4px 20px}
-.limit h4{margin:0 0 6px;font:600 17px var(--sans)}
-.limit p{margin:0;color:var(--ink2);font-size:15px}
+/* year */
+.year{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:960px){.year{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.year{grid-template-columns:1fr}}
+.year div{border-top:2px solid var(--seen);padding-top:16px}
+.year .n{font:400 44px/1 var(--serif);color:var(--faint);margin-bottom:10px}
+.year p{margin:0;color:var(--ink2);font-size:16px}
+.year p b{color:var(--ink);font-weight:600}
 
 footer{padding:80px 0 60px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
-footer .row{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer .frow{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
 footer a{color:var(--ink2)}
 footer p{margin:0 0 8px;max-width:640px}
 
@@ -232,10 +231,11 @@ footer p{margin:0 0 8px;max-width:640px}
 <header class="bar">
   <a class="mark" href="#top"><i></i>ED Copilot</a>
   <nav>
-    <a href="#watch">Watch one patient</a>
-    <a href="#why">Why</a>
-    <a href="#system">The system</a>
-    <a href="#tests">Tests</a>
+    <a href="#night">One night</a>
+    <a href="#look">The look</a>
+    <a href="#five">Five ways</a>
+    <a href="#minds">The minds</a>
+    <a href="#monday">Monday</a>
     <a class="gh" href="https://github.com/FadiBahodi/ed-copilot">GitHub</a>
   </nav>
 </header>
@@ -245,134 +245,191 @@ footer p{margin:0 0 8px;max-width:640px}
 <section class="hero">
   <div class="wrap">
     <div class="eyebrow reveal">Emergency medicine · <b>a system, not a prompt</b></div>
-    <h1 class="reveal">Call it <em>before</em><br>the result.</h1>
-    <p class="lede reveal">You already make the call before the result: <em>if the scan is clear and the pain settles, home.</em> ED Copilot writes it down, holds it while you see four other patients, and checks it the moment the result lands. <strong>What you saw stays apart from what the model guessed.</strong></p>
-    <p class="status reveal"><b>Status:</b> a design, a test plan and a scripted prototype. Nothing here runs on real patients yet, and nothing here is for patient care.</p>
+    <h1 class="reveal">Minds read.<br><em>People look.</em></h1>
+    <p class="lede reveal">A mind on every patient in the department, so the man who walks in at midnight can change what you do for the woman you sent home at ten.</p>
+    <p class="lede2 reveal">The minds read every chart, every result and every word anyone says. None of them can put a hand on a belly. So their whole job is to get the right eyes on the right patient at the right minute, with what they should find written down first and what happens next already filed.</p>
+    <p class="status reveal"><b>Status:</b> a design and a plan to test it on real shifts. Nothing here runs on real patients yet. Every patient on this page is invented.</p>
     <div class="cta reveal">
-      <a class="btn hot" href="#watch">Watch one patient</a>
-      <a class="btn" href="https://github.com/FadiBahodi/ed-copilot">Read the design</a>
+      <a class="btn hot" href="#night">Watch one night</a>
+      <a class="btn" href="https://github.com/FadiBahodi/ed-copilot/blob/main/design/THE_LOOK.md">Read the design</a>
     </div>
   </div>
-  <div class="sweepkey"><span>illustration</span><span><i style="background:var(--done)"></i>as called</span><span><i style="background:var(--broke)"></i>not one of your answers</span><span><i style="border:1.5px solid var(--guess)"></i>still owed</span></div>
-  <canvas id="sweep" aria-hidden="true"></canvas>
+  <div class="hboard" aria-hidden="true">
+    <div class="wrap">
+      <div class="hcells" id="hcells"></div>
+      <div class="hkey"><span>illustration</span><span><i style="background:var(--ok)"></i>behaving</span><span><i style="background:var(--due)"></i>look due</span><span><i style="background:var(--seen)"></i>just looked</span><span><i style="background:var(--bad)"></i>not behaving</span></div>
+    </div>
+  </div>
 </section>
 
-<section id="watch">
+<section id="night">
   <div class="wrap">
-    <div class="kicker reveal">One invented patient · scripted</div>
-    <h2 class="reveal">Watch her almost go home. <em>Twice.</em></h2>
-    <p class="sub reveal">Your prompt writes the same note it does today. What changes is everything around it over the next five hours. Step through it, or let it play. At step 3, your answer changes the note.</p>
+    <div class="kicker reveal">One invented night · a Tuesday in December</div>
+    <h2 class="reveal">Fourteen moments. <em>Four sentences</em> in his ear.</h2>
+    <p class="sub reveal">One doctor, one earbud, the board. Everything else on this night happens without being said to him. Step through it, or let it play. The blue dots are the four times it speaks.</p>
 
     <div class="demo reveal" id="demo">
-      <div class="steps" role="tablist">
-        <button class="step" data-s="0"><b>01</b>You paste</button>
-        <button class="step" data-s="1"><b>02</b>What's seen</button>
-        <button class="step" data-s="2"><b>03</b>The receipt</button>
-        <button class="step" data-s="3"><b>04</b>Call it</button>
-        <button class="step" data-s="4"><b>05</b>Result lands</button>
-        <button class="step" data-s="5"><b>06</b>The shift</button>
-      </div>
+      <div class="steps" id="steps" role="tablist"></div>
       <div class="stage">
         <div class="col">
-          <div class="colhead"><span>The record</span><span id="clock">18:52</span></div>
-          <div id="facts"></div>
-          <div class="notebox" id="notebox"><small>The note says</small><span id="notetext">Ruptured ectopic is not supported given normal vitals, a soft abdomen and <mark>no free fluid on bedside ultrasound</mark>.</span></div>
+          <div class="colhead"><span>The board</span><span>one word per patient</span></div>
+          <div id="board"></div>
         </div>
         <div class="col">
-          <div class="colhead"><span>What comes back</span><span id="took"></span></div>
-          <div class="say" id="say"></div>
+          <div class="colhead"><span id="clock">22:52</span><span id="count"></span></div>
+          <div id="ev" class="ev"></div>
         </div>
       </div>
-      <div class="ctl"><span class="note" id="caption">29F, lower abdominal pain and spotting.</span><button id="next">Play</button></div>
+      <div class="ctl"><span class="note" id="caption">Fourteen moments from 22:52 to 06:40.</span><div class="btns"><button id="prev" aria-label="Previous">Back</button><button id="play">Play</button></div></div>
+    </div>
+
+    <div class="twice reveal">
+      <div class="head"><div>The same night, twice</div><div>Without it</div><div>As it ran</div></div>
+      <div class="tr"><div>Bed 3, 81, "a fall"</div><div>Home at midnight, to the same apartment</div><div>On oxygen, and so is her building</div></div>
+      <div class="tr"><div>Bed 11, 36, "drunk"</div><div>Found at 05:30, when he would not wake for discharge</div><div>CT at 01:55</div></div>
+      <div class="tr"><div>Bed 9, flat troponin</div><div>Home near 03:00, when he next sat at a screen</div><div>Home at 01:34</div></div>
+      <div class="tr"><div>02:24</div><div>A tube, a half-pulled wrist, an undrawn hemoglobin, a son in the hall</div><div>A tube</div></div>
+      <div class="tr"><div>Sunday's "pulled muscle"</div><div>Never heard of again</div><div>Crossed out from a kitchen at 03:50, treated in time</div></div>
     </div>
   </div>
 </section>
 
-<section id="why">
+<section id="look">
   <div class="wrap">
     <div class="kicker reveal">The paradigm</div>
-    <p class="big reveal">You make the call <em>before</em> the result. <span class="d">Nothing holds it while four other patients go by, and nothing checks it when the answer lands.</span></p>
-    <div class="fields">
-      <div class="field reveal"><h3>Weather</h3><p>Forecasters <b>write the forecast down before the weather</b>, and every forecast gets scored against what happened. The scoring is one reason forecasts got better.</p></div>
-      <div class="field reveal"><h3>Aviation</h3><p>Collision alarms warn on <b>where the aircraft is heading</b>, not where it is. Every warning carries a trajectory.</p></div>
-      <div class="field reveal"><h3>The ED</h3><p>Results land <b>while you're with someone else</b>. Outcome feedback exists (<a href="https://humanfactors.jmir.org/2022/1/e30130">LOOP</a>), and so do AI notes linked to their source (<a href="https://support.abridge.com/hc/en-us/articles/30235128433811-Verify-a-Note-With-Linked-Evidence">Abridge</a>). What's new here: <b>your call, written before the result, held across the shift, and checked when it lands.</b></p></div>
+    <p class="big reveal">The unit of emergency medicine stops being <span class="d">the note</span> and becomes <em>the look.</em></p>
+    <div class="becomes reveal">
+      <div><h3>The note</h3><p>falls out of the looks that were taken.</p></div>
+      <div><h3>Handover</h3><p>is the looks that are due.</p></div>
+      <div><h3>Discharge</h3><p>is the looks the patient takes at home.</p></div>
+      <div><h3>Staffing</h3><p>is the looks that needed a doctor who was somewhere else.</p></div>
+    </div>
+    <blockquote class="quote reveal">"Your moment of truth should be at the bedside."<cite>Fadi Bahodi, emergency physician, to a model mid-shift</cite></blockquote>
+    <div class="fileline reveal">
+      <small>One file. Every line in it is a look.</small>
+      <div class="cells">
+        <span class="k">bed 11</span><span>pupils and how hard to wake</span><span class="v">due 01:30</span><span>should be easier to wake than 23:26</span><span>nurse</span><span>if yes: sleep it off</span><span>if no: CT, call written</span><span class="k">nurse · 01:38 · pain only</span><span class="k">seen</span>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="learned">
+<section id="five">
   <div class="wrap">
-    <div class="kicker reveal">What the experiments actually showed</div>
-    <h2 class="reveal">We asked the <em>wrong question</em>.</h2>
-    <p class="sub reveal">Every design was scored on one thing: the final note on a frozen, finished case. That's the one setting where a single call is strongest. The case sets were small, some were contaminated, and the grader marked identical sentences differently. The evidence map's own conclusion, held with high confidence: the instruments were the bottleneck, not the designs. What a live shift needs was never measured.</p>
-    <div class="nums">
-      <div class="num reveal"><div class="n">0</div><p>designs that showed a reliable gain over his prompt, run once, on the final note, across four case sets</p><small>Every set was too small to see a modest gain.</small></div>
-      <div class="num reveal"><div class="n">4–5.5×</div><p>the model time the reasoning board spent to tie it</p><small>12 of 27 hard published cases each.</small></div>
-      <div class="num reveal"><div class="n">36/36</div><p>times the right diagnosis was proposed on nine NEJM cases published after the model was trained</p><small>Ranked first 25 of 36. Ranking, not naming, was where it got lost.</small></div>
-      <div class="num reveal"><div class="n">55%</div><p>of 2,486 dangerous diagnoses set aside rested on a finding only the note stated</p><small>One grader model's tags, never checked by a person.</small></div>
-      <div class="num reveal"><div class="n">1,799</div><p>times the physician pushed back on the model during real shifts</p><small>Sorted by one model. About 715 were about whether an order earned its place, both ways.</small></div>
-      <div class="num reveal"><div class="n">23%</div><p>of chart pastes in one long shift chat carried lines matching an earlier model reply</p><small>Which were guesses and which were his findings restated wasn't measured.</small></div>
-      <div class="num reveal"><div class="n">1 in 4</div><p>of his moves in that chat set conditions on the disposition: "if X, home. If not, admit."</p><small>One chat, counted by a model, about ±20%.</small></div>
-      <div class="num reveal"><div class="n">51 s</div><p>median for his prompt to write the whole note, over 626 runs</p><small>First text at 29.6 s.</small></div>
+    <div class="kicker reveal">Five ways to aim a look</div>
+    <h2 class="reveal">Each one sees what <em>no chart</em> shows.</h2>
+    <p class="sub reveal">They came from different places and turned out to be one machine. Each one covers another's blind side.</p>
+
+    <div class="five">
+      <div class="way reveal">
+        <div><div class="n t-like">01 · Not behaving like</div><h3>Your diagnosis writes down its next two hours.</h3><p class="line">The alarm is your own diagnosis coming apart, not the machine disagreeing with you.</p></div>
+        <div class="body">
+          <p>"Watch him for two hours" is the most ordered test in emergency medicine and the only one with no expected result. When you say a diagnosis, one mind takes it as true and writes what the next hours should look like. Each dangerous rival writes where it would leave that hour.</p>
+          <p>They sort into three piles: <b>can't sit on it</b> (look now), <b>the clock will tell</b> (look at 03:20), and <b>the clock can't tell</b> (only a test will).</p>
+        </div>
+        <div>
+          <div class="ex">58, flank pain, "kidney stone."<br>Aneurysm: probe now. <b>2 cm. Gone.</b><br>Infected stone: "03:20, pain down, pulse still over 100, shivering."<br>03:22: pain 3, pulse 114, shivering. <b>Not behaving like a kidney stone.</b></div>
+          <div class="grows"><b>Grows into</b>A growth chart for every diagnosis: the real band from the last 400 kidney stones in this building, marked by charting nurses already do.</div>
+        </div>
+      </div>
+
+      <div class="way reveal">
+        <div><div class="n t-last">02 · The last look</div><h3>Every sentence says who saw it, and when.</h3><p class="line">A story is worth the last time somebody looked, and no more.</p></div>
+        <div class="body">
+          <p>Every line is <b>seen</b> (by whom, when), <b>told</b> (by whom, checked or not), or <b>not looked at</b>. Every old note already had that third kind. It was spelled "normal".</p>
+          <p>The board is sorted by the oldest look a decision rests on, and the door gets a pause like the one before a surgical cut: "This discharge rests on one thing. Last look 2 hours 50 minutes ago, before the hydromorphone."</p>
+        </div>
+        <div>
+          <div class="ex">Chart, 2019: "gallbladder removed."<br>Her, in the chairs: <b>"They cancelled it twice. I still have it."</b><br>No scars. Fifteen seconds. Six years of notes had copied it.</div>
+          <div class="grows"><b>Grows into</b>Carbon-dating the whole chart. "Penicillin allergy: told by his mother, 1988. Dispensed amoxicillin, 2022." And a patient at home who can cross out a wrong sentence.</div>
+        </div>
+      </div>
+
+      <div class="way reveal">
+        <div><div class="n t-back">03 · The night built backward</div><h3>You book your own pile-ups.</h3><p class="line">Every "in three hours" books your hands at a later minute, blind to every other booking.</p></div>
+        <div class="body">
+          <p>Lay tonight's bookings on one clock and start where it is most crowded, the way a crossword is built from its hardest crossing. Move what is cheap to move now. For whatever can't be pulled apart, ask once: <b>"if both, who gets you?"</b></p>
+          <p>Every test gets one more question while the patient is still in your head: <b>"And if it's up?"</b> Then results act when they land.</p>
+        </div>
+        <div>
+          <div class="ex">23:15. "Three things you said in nine minutes come due at 02:30."<br>Shoulder moved to now. Crossmatch now. Blood ready.<br>02:43. He vomits blood. <b>Your hands are empty.</b></div>
+          <div class="grows"><b>Grows into</b>A thousand tonights. Code plays the rest of the night a thousand times and finds the one cheap move that keeps your hands free in most of them.</div>
+        </div>
+      </div>
+
+      <div class="way reveal">
+        <div><div class="n t-between">04 · Between charts</div><h3>Patients aren't separate. Charts are.</h3><p class="line">The look you need was sometimes taken on another patient.</p></div>
+        <div class="body">
+          <p>Every doctor sees one chart at a time, and nobody sees the room. Minds that ask each other questions do: the couple, the family, the crash, the nursing home with its third vomiter tonight, the building, the bad batch.</p>
+          <p>Sometimes the patient it finds was never in the department.</p>
+        </div>
+        <div>
+          <div class="ex">Len, clean films, walks with his walker. "Ruth sees to the walker."<br>Ruth comes back with her right wrist in plaster.<br><b>"Fold the damn thing and carry it up."</b></div>
+          <div class="grows"><b>Grows into</b>Public health hears about a cluster on Thursday, from billing codes. This hears it at 23:04, from the words.</div>
+        </div>
+      </div>
+
+      <div class="way reveal">
+        <div><div class="n t-jar">05 · The jar</div><h3>Two hundred people are looking. Nobody asks them.</h3><p class="line">Attention is only scarce for one person in the building.</p></div>
+        <div class="body">
+          <p>The department keeps twelve wants. A want is one plain question somebody in the building can answer and nobody asks. Each asks one person with time, once a shift: the medics at the wall, the husband in the chair, the porter, the cleaner. An answer feeds it. It goes to whoever's hands can use it, usually a nurse.</p>
+          <p>Nothing is scored. Every Monday the hungriest want is poured out and a stranger's question takes its place.</p>
+        </div>
+        <div>
+          <div class="ex">"Who in the chairs has gone quiet?"<br>A mother: <b>"Man in the grey coat hasn't lifted his head in an hour."</b><br>58, belly pain, no repeat vitals. Pulse 126, pressure 86 over 50. Resus.</div>
+          <div class="grows"><b>Grows into</b>A thousand jars trading questions. One that stays fed in three hundred buildings is a finding, made by a cleaner, with no committee.</div>
+        </div>
+      </div>
     </div>
-    <div class="turn reveal"><p>The question was never whether a crowd writes a better note on a finished case. It's what minds can do for a shift <em>that's still happening</em>.</p></div>
   </div>
 </section>
 
-<section id="system">
+<section id="minds">
   <div class="wrap">
-    <div class="kicker reveal">The system</div>
-    <h2 class="reveal">Five parts. One <em>record</em>.</h2>
-    <p class="sub reveal">Your prompt still writes the note, once, unchanged. Everything else is built around it, in time.</p>
-    <div class="parts">
-      <div class="part reveal"><span class="i">01</span><h3>The record knows what you saw</h3><p>One file per shift, on your machine. Every fact is tagged with how it's known. Correct one fact and everything that stood on it reopens.</p><code><i class="c-seen">seen</i> · chart · <i class="c-guess">guessed</i> · <i class="c-plan">planned</i> · <i class="c-done">done</i></code></div>
-      <div class="part reveal"><span class="i">02</span><h3>No receipt, no rule&#8209;out</h3><p>A dangerous diagnosis can't be set aside on a guess without your yes. A check that never sees the story asks whether that finding could close it at all.</p><code>Home rests on: <i class="c-guess">no free fluid</i>. Nobody recorded it. Seen?</code></div>
-      <div class="part reveal"><span class="i">03</span><h3>Call it before the result</h3><p>Each order carries its question, what you expect and by when, and what each answer does. When a result lands, it's checked against what you filed, by a reader that never saw the story.</p><code><i class="c-plan">Repeat troponin at 3 h:</i> expect flat. If it rises: admit.</code></div>
-      <div class="part reveal"><span class="i">04</span><h3>Still owed at the door</h3><p>At discharge: what's still standing on a guess, and any condition you set that isn't met. Said once, never blocking. Handover prints the open calls.</p><code>You said HR &lt;100 before home. <i class="c-broke">Last: 108.</i></code></div>
-      <div class="part reveal"><span class="i">05</span><h3>Settled after the shift</h3><p>Calls meet outcomes, counted both ways: the patients who came back and the admissions that didn't need to be. Your pushbacks become precedent. Nothing changes unless it needs you less on your own past pushbacks.</p><code>Your conditional discharges: <i class="c-done">which held</i>, <i class="c-broke">which came back</i>, and what they had in common.</code></div>
+    <div class="kicker reveal">The minds</div>
+    <h2 class="reveal">Split by what they <em>see</em>, not by role.</h2>
+    <p class="sub reveal">Many minds run at once on every patient. Each is told exactly what it may see. Two families of model never see each other's work. One voice speaks.</p>
+    <div class="minds reveal">
+      <div class="mind"><div class="m">Haiku 5.5</div><p><b>The clerk and the voices.</b> Files everything anyone says under the right bed, stamps it, marks it seen, told or not said, and catches every clock. Takes the story from families, medics and the chairs in their own language.</p></div>
+      <div class="mind"><div class="m">Sonnet 5.5</div><p><b>One per patient, one per rival, one per old fact.</b> Writes the next looks as if you're right. Writes each dangerous diagnosis's own hour as if it's true. Traces an old line in the chart back to whoever first saw it.</p></div>
+      <div class="mind"><div class="m">GPT-6, via Codex</div><p><b>The outsider.</b> Never sees the others. Writes its own looks, guesses blind at what will need your hands, and strikes any look nobody took.</p></div>
+      <div class="mind"><div class="m">Opus 5.5</div><p><b>Holds every chart at once.</b> Carries questions between charts, sorts the board by the oldest look, and lays what came back against what was written.</p></div>
+      <div class="mind"><div class="m">Fable 5.2</div><p><b>The only voice.</b> One thread all night. Picks the hardest crossing and decides what reaches you: now, at your next breath, or never.</p></div>
+      <div class="mind"><div class="m">Plain code</div><p><b>Every sum on times</b>, and the thousand tonights. No model does arithmetic on a clock.</p></div>
+    </div>
+    <div class="rule">
+      <div class="reveal"><h4>Silent at the bedside.</h4><p>It talks in the hall, the way a race engineer talks on the straights. Four sentences on a hard night.</p></div>
+      <div class="reveal"><h4>Hands, faces, disagreement.</h4><p>The three things you are pulled in for. Everything else is filed, moved, or handed to someone with time.</p></div>
+      <div class="reveal"><h4>Nobody writes a rule.</h4><p>A mind makes a look up, a person takes it, and the patient keeps it or drops it.</p></div>
     </div>
   </div>
 </section>
 
-<section id="parallel">
+<section id="monday">
   <div class="wrap">
-    <div class="kicker reveal">Parallel, where it's real</div>
-    <h2 class="reveal">A shift already runs in <em>parallel</em>.</h2>
-    <p class="sub reveal">In one long shift chat: about 18 patients a sitting, a message every three minutes or so, and a median of 89 minutes between a patient's first and last exchange. While you're with the next patient, each answer that would change this one's disposition is worked out ahead. When the result lands, the plan for that answer is already waiting.</p>
-    <div class="lanes reveal">
-      <svg id="lanes" viewBox="0 0 1180 372" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Six invented patients over a shift: filed calls, branches worked out during the wait, and results scoring each call."></svg>
-      <div class="lanekey"><span><i style="border:1.5px solid var(--plan)"></i>call filed</span><span><i style="background:var(--done)"></i>as called</span><span><i style="background:var(--broke)"></i>not one of your answers</span><span><i style="border:1.5px solid var(--guess)"></i>still owed</span><span><svg width="26" height="10" aria-hidden="true"><line x1="0" y1="5" x2="26" y2="5" stroke="#b49bff" stroke-width="1.4" stroke-dasharray="4 4"/></svg>branch worked out during the wait</span></div>
-    </div>
-    <div class="two">
-      <div class="reveal"><h3>Built for one doctor first.</h3><p>The proving ground is one physician's shifts, corrections and conditions, because that's the only real data with headroom. Every change has to pass his own record before it goes live.</p></div>
-      <div class="reveal"><h3>A second doctor plugs in.</h3><p>Nothing in the record is about one person. A second doctor brings their own note prompt and starts with an empty history, and the record works on day one anyway. A department adds what it has at night and who to call. The real test of scale is a handover: an open question accepted by the next doctor, and a late result that reaches them.</p></div>
-  </div>
-</section>
-
-<section id="tests">
-  <div class="wrap">
-    <div class="kicker reveal">Used on shift first, tested alongside</div>
-    <h2 class="reveal">Every part has to <em>survive</em> a test.</h2>
-    <p class="sub reveal">First comes the simple version he can use on his next shift: a clean thread per patient, his prompt unchanged. Each part after that has to earn its place against it. A model grades every test, and he reads a sample blind. Passing earns a bigger test, not a verdict. The exact lines are in the <a href="https://github.com/FadiBahodi/ed-copilot/blob/main/ROADMAP.md">roadmap</a>.</p>
-    <div class="tests">
-      <div class="test reveal"><div class="no">1</div><div><h4>Today's prompt, on the hard cases</h4><p>The prompt changed after the benchmark ran. Old and new versions side by side, web search off for both.</p></div><div class="kill"><b>IT TELLS US</b>How much room is left for everything below.</div></div>
-      <div class="test reveal"><div class="no">2</div><div><h4>Does the record catch what he corrected?</h4><p>Stop each real exchange just before his pushback. Does a line already name the fact he then corrected?</p></div><div class="kill"><b>DROPPED IF</b>It misses most of his corrections, or flags answers he was happy with.</div></div>
-      <div class="test reveal"><div class="no">3</div><div><h4>Is the miss on the list at the door?</h4><p>On saved notes, with no new runs of his prompt.</p></div><div class="kill"><b>DROPPED IF</b>Most misses aren't on it, or the list runs long on cases it got right.</div></div>
-      <div class="test reveal"><div class="no">4</div><div><h4>Does the question before the note ask the right thing?</h4><p>Against the facts he corrected, with a check that it doesn't ask for what he refused.</p></div><div class="kill"><b>DROPPED IF</b>It rarely asks for what he corrected, or doesn't beat a fresh read of the same patient.</div></div>
-      <div class="test reveal"><div class="no">5</div><div><h4>Does holding the call beat a fresh read?</h4><p>At the moment a result lands: what the model actually said, a fresh read of that patient with everything known so far, or the held call.</p></div><div class="kill"><b>DROPPED IF</b>It doesn't clearly beat the fresh read. Then the fresh read ships and the rest goes.</div></div>
+    <div class="kicker reveal">Before anything is built</div>
+    <h2 class="reveal">Try it Monday. <em>Free.</em></h2>
+    <p class="sub reveal">Every one of the five can be tried on a real shift with nothing but a phone and your own mouth. These come first.</p>
+    <div class="tries">
+      <div class="try reveal"><div class="w t-back">The night built backward</div><h4>Say "double".</h4><p>Every time two patients need you in person at once, say "double" into your phone.</p><div class="count">After five shifts, count how many you had said out loud an hour before. <b>One in four is enough to build on.</b></div></div>
+      <div class="try reveal"><div class="w t-jar">The jar</div><h4>Ask the medics one thing.</h4><p>"What did you see in the house?" Once a shift, for two weeks, before the crew clears.</p><div class="count">Count the answers that changed what happened to a patient. <b>Any is a start.</b></div></div>
+      <div class="try reveal"><div class="w t-like">Not behaving like</div><h4>Replay 20 old cases.</h4><p>From the first message only, write what the diagnosis should look like in two hours.</p><div class="count">Count the patients who stopped behaving like it <b>before anyone noticed.</b></div></div>
+      <div class="try reveal"><div class="w t-last">The last look</div><h4>Sort 20 stories you overturned.</h4><p>The ones you walked back into the room and found wrong.</p><div class="count">Sort by who handed them to you and how old the last look was. <b>That's where the minds should aim.</b></div></div>
+      <div class="try reveal"><div class="w t-between">Between charts</div><h4>Two charts, one charge nurse.</h4><p>Replay two unfinished charts side by side with a charge nurse and one mind.</p><div class="count">See who asks <b>"who carries the walker?"</b> first.</div></div>
+      <div class="try reveal"><div class="w" style="color:var(--seen)">The smallest whole thing</div><h4>Your phone and one file.</h4><p>Your dictation, as now. Grey hours under your words. "And if it's up?" on every test. A board sorted by the oldest look. One want, asked out loud.</p><div class="count">No hospital connection. <b>Beds, ages and sex only.</b></div></div>
     </div>
   </div>
 </section>
 
-<section id="limits">
+<section id="year">
   <div class="wrap">
-    <div class="kicker reveal">What it doesn't fix yet</div>
-    <h2 class="reveal">Said plainly.</h2>
-    <div class="limits">
-      <div class="limit reveal"><h4>Half the misses never reached the list.</h4><p>On published cases, 7 of 15 misses were never among the diagnoses set aside. Nothing here touches those yet. Reading one hard case from different starting points isn't ruled out; our tests were too small to show it either way, and it gets its own test on new cases.</p></div>
-      <div class="limit reveal"><h4>The gain when results land is unmeasured.</h4><p>Every benchmark so far handed the model the whole record at once. Nobody has checked a call against an hour that hadn't happened yet.</p></div>
-      <div class="limit reveal"><h4>A naive alarm would never stop.</h4><p>On 30 notes (15 that caught the diagnosis, 15 that missed it), "set aside on a guess" fires on 23. Only what holds up a discharge or a time-critical treatment gets shown, and that filter is untested.</p></div>
-      <div class="limit reveal"><h4>Safety on a real shift is unmeasured.</h4><p>A reminder on the wrong patient can do harm even when the note is perfect. A new error he never pushes back on would never show up in his corrections, so the trial judges decisions independently.</p></div>
+    <div class="kicker reveal">After a year</div>
+    <h2 class="reveal">Four things the specialty <em>has never had.</em></h2>
+    <div class="year">
+      <div class="reveal"><div class="n">1</div><p><b>What each diagnosis really does in its first hours.</b> Every textbook describes a disease at the door. Nobody has written down its first two hours.</p></div>
+      <div class="reveal"><div class="n">2</div><p><b>How often each kind of sentence gets crossed out</b>, and by who handed it over. Which transfer sheets to distrust, and on what.</p></div>
+      <div class="reveal"><div class="n">3</div><p><b>Minutes a patient needed a doctor in person</b> while that doctor's hands were in someone else. The pairs that came through the door, and the pairs a department booked on itself.</p></div>
+      <div class="reveal"><div class="n">4</div><p><b>The questions a building keeps answering.</b> Written by a triage nurse, a security guard, a daughter, the overnight cleaner.</p></div>
     </div>
   </div>
 </section>
@@ -380,309 +437,168 @@ footer p{margin:0 0 8px;max-width:640px}
 </main>
 
 <footer>
-  <div class="wrap row">
+  <div class="wrap frow">
     <div>
-      <p><b style="color:var(--ink)">ED Copilot</b> is a design, a test plan and a scripted prototype, not a product. Nothing here is for patient care. The demo patient and the shift are invented. Quotes are the physician's own words. Real patient records never enter the repository.</p>
-      <p>Built by Fadi Bahodi, an emergency physician, with AI coding agents. MIT License.</p>
+      <p><b style="color:var(--ink)">ED Copilot</b> is a design and a plan to test it, not a product. Nothing here is for patient care. Every patient and number on this page is invented. Patient-facing pieces, and anything that texts staff or crews, need the hospital's yes before they exist. Real patient records never enter the repository.</p>
+      <p>Built by Fadi Bahodi, an emergency physician, with AI agents. MIT License.</p>
     </div>
     <div>
       <p><a href="https://github.com/FadiBahodi/ed-copilot">Repository</a></p>
-      <p><a href="https://github.com/FadiBahodi/ed-copilot/blob/main/design/SYSTEM.md">The system</a> · <a href="https://github.com/FadiBahodi/ed-copilot/blob/main/design/EVIDENCE.md">The evidence</a></p>
+      <p><a href="https://github.com/FadiBahodi/ed-copilot/blob/main/design/THE_LOOK.md">The design</a> · <a href="https://github.com/FadiBahodi/ed-copilot/blob/main/design/EVIDENCE.md">What earlier experiments taught</a></p>
       <p><a href="https://github.com/FadiBahodi/ed-copilot/blob/main/ROADMAP.md">Roadmap</a> · <a href="https://github.com/FadiBahodi/ed-copilot/issues">Issues</a></p>
-      <p><a href="https://github.com/FadiBahodi/clinical-live">Earlier work: clinical-live</a></p>
     </div>
   </div>
 </footer>
 
 <script>
-(() => {
+(function(){
+  const $ = id => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* reveal on scroll */
-  if (!('IntersectionObserver' in window)) { document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')); return; }
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }), {threshold: .12, rootMargin: '0px 0px -40px 0px'});
-  document.querySelectorAll('.reveal').forEach((el, i) => {
-    el.style.transitionDelay = (Math.min(i % 5, 4) * 70) + 'ms';
-    io.observe(el);
-  });
-
+  // bar + reveal
   const bar = document.querySelector('.bar');
-  const onScroll = () => bar.classList.toggle('scrolled', scrollY > 40);
-  addEventListener('scroll', onScroll, {passive: true}); onScroll();
+  addEventListener('scroll', () => bar.classList.toggle('scrolled', scrollY > 20), {passive:true});
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-  /* hero sweep: calls filed along a shift, scored as the sweep passes */
-  const cv = document.getElementById('sweep'), cx = cv.getContext('2d');
-  let W, H, dpr, calls = [];
-  const COL = {done:'#5be3a0', broke:'#ff5f5f', owed:'#ffb547', plan:'#b49bff'};
-  function seed() {
-    calls = [];
-    const n = Math.max(14, Math.floor(W / 70));
-    for (let i = 0; i < n; i++) {
-      const r = Math.random();
-      calls.push({x: (i + .5 + (Math.random() - .5) * .6) * W / n, y: H * (.32 + Math.random() * .46),
-        fate: r < .74 ? 'done' : r < .88 ? 'broke' : 'owed', lit: 0, r: 3 + Math.random() * 2.5});
-    }
-  }
-  function size() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    W = cv.clientWidth; H = cv.clientHeight;
-    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    seed();
-  }
-  size(); addEventListener('resize', size);
-  let t0 = performance.now();
-  function draw(now) {
-    const period = 14000, p = ((now - t0) % period) / period, sx = p * (W + 120) - 60;
-    cx.clearRect(0, 0, W, H);
-    // baseline
-    cx.strokeStyle = 'rgba(134,147,161,.18)'; cx.lineWidth = 1;
-    cx.beginPath(); cx.moveTo(0, H - 18); cx.lineTo(W, H - 18); cx.stroke();
-    for (let x = 0; x < W; x += 48) { cx.beginPath(); cx.moveTo(x, H - 22); cx.lineTo(x, H - 14); cx.stroke(); }
-    // calls
-    for (const c of calls) {
-      if (sx > c.x && c.lit < 1) c.lit = Math.min(1, c.lit + .06);
-      if (sx < 10 && c.lit > 0) c.lit = 0;
-      cx.strokeStyle = 'rgba(180,155,255,.32)'; cx.setLineDash([2, 4]);
-      cx.beginPath(); cx.moveTo(c.x, c.y + c.r + 3); cx.lineTo(c.x, H - 18); cx.stroke(); cx.setLineDash([]);
-      cx.beginPath(); cx.arc(c.x, c.y, c.r, 0, 7);
-      if (c.lit > 0) {
-        const col = COL[c.fate];
-        if (c.fate === 'owed') { cx.strokeStyle = col; cx.lineWidth = 1.6; cx.globalAlpha = c.lit; cx.stroke(); }
-        else { cx.fillStyle = col; cx.globalAlpha = c.lit; cx.shadowColor = col; cx.shadowBlur = 14 * c.lit; cx.fill(); cx.shadowBlur = 0; }
-        cx.globalAlpha = 1; cx.lineWidth = 1;
-      } else { cx.strokeStyle = 'rgba(180,155,255,.75)'; cx.lineWidth = 1.3; cx.stroke(); cx.lineWidth = 1; }
-    }
-    // sweep line
-    const g = cx.createLinearGradient(sx - 90, 0, sx, 0);
-    g.addColorStop(0, 'rgba(238,242,246,0)'); g.addColorStop(1, 'rgba(238,242,246,.12)');
-    cx.fillStyle = g; cx.fillRect(sx - 90, 0, 90, H - 18);
-    cx.strokeStyle = 'rgba(238,242,246,.55)'; cx.beginPath(); cx.moveTo(sx, 6); cx.lineTo(sx, H - 18); cx.stroke();
-    if (!reduce) requestAnimationFrame(draw);
-  }
-  if (reduce) { calls.forEach(c => c.lit = 1); draw(t0 + 13999); } else requestAnimationFrame(draw);
-
-  /* the demo */
-  const FACTS = [
-    {id:'hx',   t:'29F, LLQ pain since this morning, spotting. LMP 6 weeks.', who:'your words', k:'seen'},
-    {id:'vit',  t:'HR 92, BP 118/74, afebrile.', who:'triage', k:'chart'},
-    {id:'abdo', t:'Abdomen soft, mild LLQ tenderness, no guarding.', who:'your exam', k:'seen'},
-    {id:'hcg',  t:'Quant hCG 1,900.', who:'lab', k:'chart'},
-    {id:'us',   t:'Bedside scan: no intrauterine pregnancy seen.', who:'your words', k:'seen'},
-    {id:'ff',   t:'No free fluid.', who:'written by the note', k:'guess', ghost:true},
-  ];
-  const LATER = [
-    {id:'fus',  t:'Formal US: no intrauterine pregnancy, no adnexal mass, no free fluid.', who:'radiology, 20:31', k:'chart'},
-    {id:'pain', t:'Pain 7/10 after a second dose of morphine.', who:'nursing, 20:10', k:'chart'},
-  ];
-  // The note changes with what you answer at step 3, and keeps that answer through the shift.
-  const NOTE = {
-    base:   'Ruptured ectopic is not supported given normal vitals, a soft abdomen and <mark>no free fluid on bedside ultrasound</mark>.',
-    yes:    'Pregnancy of unknown location. Bedside scan: no intrauterine pregnancy, <ins>no free fluid (my scan)</ins>. <ins>Ectopic not excluded</ins>: a clear bedside scan can\'t rule it out.',
-    no:     'Pregnancy of unknown location. Bedside scan: no intrauterine pregnancy. <ins>Free fluid not assessed. Ectopic not excluded.</ins>',
-    look:   'Pregnancy of unknown location. Bedside scan: no intrauterine pregnancy. <ins>Free fluid: rescanning now, not yet seen.</ins> Ectopic not excluded.',
-    result: 'Pregnancy of unknown location. Formal US: no intrauterine pregnancy, no adnexal mass, no free fluid. <ins>Pain 7/10 after a second dose of morphine.</ins> Ectopic not excluded. <ins>Gyne review before any discharge.</ins>',
-  };
-  const factsEl = document.getElementById('facts'), sayEl = document.getElementById('say');
-  const factEl = (f, extra = '') => {
+  // hero board: an illustration of a board that is mostly behaving
+  const hc = $('hcells');
+  const cells = [];
+  for (let i = 0; i < 18; i++) {
     const d = document.createElement('div');
-    d.className = 'fact' + (f.ghost ? ' ghost' : '') + extra; d.id = 'f-' + f.id;
-    d.innerHTML = `<div><span class="txt">${f.t}</span><span class="who">${f.who}</span></div><span class="chip ${f.k}">${f.k === 'guess' ? 'guessed' : f.k}</span>`;
-    factsEl.appendChild(d); return d;
-  };
-  const build = () => { factsEl.innerHTML = ''; FACTS.forEach(f => factEl(f)); };
-  build();
-  const $ = id => document.getElementById(id);
-  const noteBox = $('notebox'), cap = $('caption'), clock = $('clock'), took = $('took'), nextBtn = $('next');
-  const stepBtns = [...document.querySelectorAll('.step')];
-  let cur = -1, timer = null, playing = false, answer = null;
-  const ans = () => answer || 'no'; // no answer: the diagnosis stays open
-
-  function card(cls, lbl, html) {
-    const c = document.createElement('div');
-    c.className = 'card ' + cls;
-    c.innerHTML = `<div class="lbl"><i></i>${lbl}</div>${html}`;
-    sayEl.appendChild(c);
-    requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('show')));
-    return c;
+    d.className = 'hc ok';
+    d.innerHTML = (i + 1 < 10 ? '0' : '') + (i + 1) + '<i></i>';
+    hc.appendChild(d); cells.push(d);
   }
-  function stagger(els, base = 0, gap = 180) {
-    els.forEach((el, i) => setTimeout(() => el.classList.add('show'), base + i * gap));
-  }
-  function reset() {
-    sayEl.innerHTML = '';
-    build();
-    factsEl.classList.remove('tagged');
-    noteBox.classList.remove('show', 'bad', 'fixed');
-    $('notetext').innerHTML = NOTE.base;
-    took.textContent = '';
-  }
-  const showAll = () => { document.querySelectorAll('.fact').forEach(f => f.classList.add('show')); factsEl.classList.add('tagged'); noteBox.classList.add('show'); };
-  function setChip(el, k, label) { const c = el.querySelector('.chip'); c.className = 'chip ' + k; c.textContent = label; }
-  function applyAnswer(a) {
-    const ff = $('f-ff'); ff.classList.remove('ghost', 'hot', 'struck'); // clear the previous answer first
-    ff.querySelector('.txt').textContent = 'No free fluid.';
-    if (a === 'yes') { ff.querySelector('.txt').textContent = 'No free fluid on your scan.'; ff.querySelector('.who').textContent = 'your words, 18:53'; setChip(ff, 'seen', 'seen'); }
-    if (a === 'no')  { ff.classList.add('struck'); ff.querySelector('.who').textContent = 'taken out of the note'; setChip(ff, 'broke', 'removed'); }
-    if (a === 'look') { ff.querySelector('.txt').textContent = 'Bedside look for free fluid.'; ff.querySelector('.who').textContent = 'you, 18:53'; setChip(ff, 'plan', 'planned'); }
-    $('notetext').innerHTML = NOTE[a]; noteBox.classList.add('fixed');
-  }
-  function applyResult(show) {
-    LATER.forEach((f, i) => {
-      const d = factEl(f);
-      if (show) setTimeout(() => d.classList.add('show'), 120 + i * 160); else d.classList.add('show');
-    });
-    $('notetext').innerHTML = NOTE.result;
+  [2, 7, 12].forEach(i => cells[i].className = 'hc due');
+  if (!reduce) {
+    setInterval(() => {
+      const c = cells[Math.floor(Math.random() * cells.length)];
+      const r = Math.random();
+      if (c.classList.contains('due')) { c.className = 'hc seen'; setTimeout(() => c.className = 'hc ok', 1600); }
+      else if (c.classList.contains('ok')) c.className = r < .06 ? 'hc bad' : 'hc due';
+      else if (c.classList.contains('bad')) { c.className = 'hc seen'; setTimeout(() => c.className = 'hc ok', 1600); }
+    }, 900);
   }
 
-  const STEPS = [
-    () => { // paste
-      clock.textContent = '18:52'; cap.textContent = 'You paste or dictate, exactly as today. Nothing new to learn.';
-      stagger(FACTS.filter(f => !f.ghost).map(f => $('f-' + f.id)), 100, 140);
-      setTimeout(() => { $('f-ff').classList.add('show'); noteBox.classList.add('show'); }, 900);
-      setTimeout(() => card('quiet', 'Your prompt, unchanged', '<p>The full note arrives in your format, ready to copy into the chart.</p><p>Median 51 s over 626 runs. The note itself doesn\'t change.</p>'), 1300);
-    },
-    () => { // seen
-      clock.textContent = '18:52'; cap.textContent = 'Every line is tagged with how it is known. One of them nobody ever recorded.';
-      document.querySelectorAll('.fact').forEach(f => f.classList.add('show')); noteBox.classList.add('show');
-      setTimeout(() => factsEl.classList.add('tagged'), 150);
-      setTimeout(() => $('f-ff').classList.add('hot'), 900);
-      setTimeout(() => card('guess', 'The note wrote this, not you', '<p><b>"No free fluid"</b> is in the note. Your scan line says no intrauterine pregnancy. It doesn\'t mention free fluid.</p>'), 1200);
-    },
-    () => { // receipt
-      clock.textContent = '18:53'; cap.textContent = 'A dangerous diagnosis can\'t be set aside on a guess without your yes. Pick an answer and watch the note.';
-      showAll(); $('f-ff').classList.add('hot');
-      const c = card('guess', 'Before she goes', '<p>Home rests on: <b>no free fluid</b>. Your scan line doesn\'t mention it. Did you look?</p><div class="opts"><button class="opt" data-a="yes">Yes, none seen</button><button class="opt" data-a="no">No</button><button class="opt" data-a="look">Look now</button></div>');
-      const REPLY = {
-        yes:  ['done answer', 'Your finding now', '<p>The note says it\'s your scan. <b>Ectopic stays open</b>: a clear bedside scan can\'t close it at hCG 1,900.</p>'],
-        no:   ['done answer', 'Kept open', '<p>The guess is out of the note. <b>Ectopic stays open</b> until the formal scan or gyne review.</p>'],
-        look: ['plan answer', 'Filed as planned', '<p>Planned, not done. The note won\'t call it seen until you say so.</p>'],
-      };
-      const pick = (a, b) => {
-        answer = a; c.querySelectorAll('.opt').forEach(x => x.classList.toggle('pick', x === b));
-        applyAnswer(a);
-        const old = sayEl.querySelector('.card.answer'); if (old) old.remove();
-        card(...REPLY[a]);
-      };
-      c.querySelectorAll('.opt').forEach(b => b.onclick = () => { stop(); pick(b.dataset.a, b); });
-      if (answer) pick(answer, c.querySelector(`.opt[data-a="${answer}"]`));
-      setTimeout(() => card('quiet', 'Checked without the story', '<p>Can normal vitals and a soft abdomen exclude a rupture at hCG 1,900? <b>No.</b></p><p>Asked of a reader that never saw the note or the story.</p>'), 700);
-    },
-    () => { // call it
-      clock.textContent = '18:55'; cap.textContent = 'Each order carries its question and what each answer does, written before you know. Your conditions are held in your words.';
-      showAll(); applyAnswer(ans());
-      card('plan', 'Filed at 18:55', `
-        <div class="call"><span class="k">Pelvic US</span><span class="v">Free fluid beyond a trace, or an adnexal mass? <b>If either:</b> gyne now. <b>If moderate fluid or more:</b> two large-bore IVs, crossmatch. <b>If clear:</b> home only if your other condition holds.</span></div>
-        <div class="call"><span class="k">CBC, G&amp;S</span><span class="v">Baseline hemoglobin in case she's bleeding, Rh status, blood ready. <b>A low hemoglobin changes the plan now.</b></span></div>
-        <div class="call strike"><span class="k">Lipase</span><span class="v">LLQ pain, spotting, positive hCG: changes nothing.</span></div>
-        <div class="call"><span class="k">Repeat hCG</span><span class="v">In 48 h, early pregnancy clinic. A rise under about 35% is abnormal: a failing pregnancy or an ectopic. A normal rise doesn't exclude ectopic.</span></div>
-        <div class="call"><span class="k">Your words</span><span class="v">"if scan clear and pain settles, home. early preg clinic tmrw, repeat hCG 48h"</span></div>`);
-      took.textContent = 'held while you see others';
-    },
-    () => { // result
-      clock.textContent = '20:31'; cap.textContent = 'Ninety minutes and four patients later, the scan is clear. A fresh read says home. You said two things.';
-      showAll(); applyAnswer(ans()); applyResult(true);
-      card('done', 'One of your answers', '<p>Scan clear: no fluid, no mass. That\'s the branch you filed at 18:55.</p>');
-      setTimeout(() => card('guess', 'Not met yet', '<p>You also said <b>pain settles</b>. Nursing at 20:10: 7/10 after a second dose of morphine. <b>Home isn\'t ready.</b></p><p>And a clear scan at hCG 1,900 doesn\'t close ectopic.</p>'), 700);
-      setTimeout(() => card('quiet', 'What a chat loses here', '<p>A fresh read has to find your condition ninety minutes up the scroll. Here it was filed at 18:55 and checked the moment the scan landed.</p>'), 1500);
-      took.textContent = 'checked as it lands';
-    },
-    () => { // shift
-      clock.textContent = '23:40'; cap.textContent = 'At 23:40 you type "what\'s on me". At handover the same list prints for whoever takes over, with an owner on each.';
-      showAll(); applyAnswer(ans()); applyResult(false);
-      card('quiet', 'You typed: "what\'s on me"', '<p>Three on you, read straight from the record.</p>');
-      setTimeout(() => card('guess', 'Bed 4 · pelvic pain, 29', '<p>Scan clear, pain not settled. Gyne asked at 20:40, not seen yet. <b>Yours until gyne accepts.</b></p><p>Your plan if pain settles and gyne agrees: home, early pregnancy clinic tomorrow, repeat hCG in 48 h.</p>'), 300);
-      setTimeout(() => card('guess', 'Bed 11 · syncope, 81', '<p>You said orthostatics before home. None recorded.</p>'), 600);
-      setTimeout(() => card('plan', 'Bed 6 · wrist, age 6', '<p>You said you\'d re-examine after ibuprofen. That was 35 minutes ago.</p>'), 900);
-      took.textContent = 'prints at handover';
-    },
+  // the night
+  const ROWS = [
+    ['b3',  'Bed 3', '81 · a fall, hip film clean', 'ok', 'behaving', 'home if she walks'],
+    ['c22', 'Chair 22', '44 · headache, vomiting', 'told', 'told', 'story taken on his own phone'],
+    ['b6',  'Bed 6', '31 · early pregnancy, pain', 'due', 'look due', 'repeat hemoglobin in 3 h'],
+    ['b8',  'Bed 8', '40s · belly pain', 'due', 'oldest look', 'home on a soft belly · last look 21:10'],
+    ['b9',  'Bed 9', '58 · chest pain', 'due', 'look due', 'second troponin 01:20'],
+    ['b11', 'Bed 11', '36 · found outside a bar', '', 'new', ''],
+    ['b12', 'Bed 12', '70 · broken wrist', 'due', 'waiting', 'reduce after two'],
+    ['b14', 'Bed 14', '84 · pneumonia, six litres', 'ok', 'behaving', 'son driving in, here about 02:30'],
+    ['ch',  'The chairs', '31 waiting', '', 'watching', 'a number on the wall takes texts'],
+    ['k',   'Kitchens', 'sent home this week', '', 'quiet', '']
+  ];
+  const T = {jar:['t-jar','The jar'], between:['t-between','Between charts'], last:['t-last','The last look'], back:['t-back','The night built backward'], like:['t-like','Not behaving like']};
+  const S = [
+    {t:'22:52', tag:'jar', h:'The medics at the wall are asked one thing.',
+     b:'<p>A want goes to the crew that has held bed 3 since 21:50: <q>"What did you see in the house?"</q></p><p><b>"Ground floor. Stuffy, windows fogged. Hallway smelled like exhaust. Husband asleep in a chair, took a few tries to wake him."</b></p><span class="filedline">Filed on bed 3 · told · by a medic · 22:53 · not checked</span>',
+     set:{b3:['told','told','medic: exhaust in the hallway, husband hard to wake']}, hot:['b3']},
+    {t:'22:58', tag:'between', h:'Bed 3\'s mind asks every other chart one question.',
+     b:'<p><q>"Anyone else from her building?"</q></p><p>Chair 22 answers. He is 44, with a headache and vomiting since morning, and he told the mind on his phone: <b>"My wife has it too. Flu."</b> Same address. Two doors down.</p>',
+     set:{c22:['told','told','same building as bed 3, two doors down']}, hot:['b3','c22']},
+    {t:'23:04', ear:1, h:'"Bed 3 and chair 22 live two doors apart."',
+     b:'<p><q>"Both have headaches. A medic smelled exhaust in the hallway and her husband was hard to wake. Nobody has looked at a carboxyhemoglobin."</q></p><p>He adds it to both. Her oxygen has read 98 all evening. It would: the probe can\'t tell carbon monoxide from oxygen.</p>',
+     set:{b3:['due','look due','carboxyhemoglobin sent'], c22:['due','look due','carboxyhemoglobin sent']}, hot:['b3','c22']},
+    {t:'23:07', tag:'last', h:'The top of the board is the oldest look, not the longest wait.',
+     b:'<p><q>"Bed 8 goes home on a soft belly. Last look 21:10, before the hydromorphone."</q></p><p>He goes and puts a hand on it. Soft. Bed 8 leaves on a look four minutes old. <b>Most looks pass.</b> That is fine. It is the one that doesn\'t that matters.</p>',
+     set:{b8:['seen','seen','soft · seen by him at 23:07 · home']}, hot:['b8']},
+    {t:'23:19', ear:2, tag:'back', h:'"Three things you just said land together at 02:30."',
+     b:'<p><q>"The son, bed 6\'s hemoglobin and the wrist. I played the rest of tonight a thousand times: you\'re needed in two rooms between 02:20 and 02:50 in six of ten. Only the son can\'t move. Wrist now, bed 6\'s hemoglobin at 01:30?"</q> <b>"Yes."</b></p><p><q>"If bed 6 bleeds while you\'re with the son, who gets you?"</q> <b>"Bed 6."</b> <q>"Then let her need less of you. Second IV and a crossmatch now. If her pressure drops, the nurse hangs blood and pages gynecology with your words."</q> <b>"Yes."</b></p>',
+     set:{b6:['filed','filed','second IV · crossmatch · hemoglobin moved to 01:30'], b12:['due','now','wrist moved to now, not after two'], b14:['filed','filed','02:20 to 02:30 kept empty for the son']}, hot:['b6','b12','b14']},
+    {t:'23:24', tag:'back', h:'"And if it\'s up?"',
+     b:'<p>Bed 9, 58, chest pain, first troponin flat. Asked once, while the patient is still in his head.</p><p><b>"Up: aspirin, repeat ECG, I look at it. Flat: home, stress test."</b></p><p>Both answers filed. The result will act when it lands.</p>',
+     set:{b9:['filed','filed','flat: home, stress test · up: him']}, hot:['b9']},
+    {t:'23:26', tag:'like', h:'He says "drunk". The diagnosis writes down its next hours.',
+     b:'<p>Bed 11, 36, found outside a bar. Rouses to voice, moves everything, scalp clean. <b>"Let him sleep it off."</b></p><span class="grey">00:30 rouses to voice · 01:30 easier to wake than now · 03:30 talking · 05:30 walking, home</span><p>Three rivals, each told it is true. <b>Low sugar:</b> "Free now, a finger prick." 5.8. Gone. <b>Something else on board:</b> "Free now: pupils and breathing rate." <b>A bleed:</b> "He gets harder to wake, not easier. I leave his night at 01:30." The CT request and the neurosurgery call are written now, while it is only a rival.</p>',
+     set:{b11:['ok','behaving','like drunk · next look 01:30, should be easier to wake']}, hot:['b11']},
+    {t:'23:31', tag:'between', h:'Carboxyhemoglobin 21 and 17.',
+     b:'<p>Oxygen on both. The charge nurse calls fire with the address.</p><p>At 23:52 fire reads 180 in the hallway and finds the boiler. By 01:00, <b>seven people from that building are on oxygen here.</b> Five of them were asleep when the trucks came.</p>',
+     set:{b3:['bad','carbon monoxide','21 · oxygen · fire called'], c22:['bad','carbon monoxide','17 · oxygen']}, hot:['b3','c22']},
+    {t:'00:40', tag:'jar', h:'A text to the number on the wall.',
+     b:'<p>From a teenager in the chairs: <b>"Old guy beside me keeps asking where he is. He knew an hour ago."</b></p><p>A mind matches the seat to a chart and walks it to triage. 77, weak and dizzy, on gliclazide. Sugar 2.1.</p>',
+     set:{ch:['bad','found','77 · sugar 2.1 · to a bed'], b12:['seen','done','reduced 23:40 to 00:02']}, hot:['ch']},
+    {t:'01:34', tag:'back', h:'The troponin lands flat. Nobody has to notice.',
+     b:'<p>It came back at 01:20 while he was with the husband from the building. The filed answer runs: the papers, the stress test request, the nurse takes the last look. He taps once.</p><p><b>Bed 9 is out at 01:34</b>, not at three, when he would next have sat at a screen.</p>',
+     set:{b9:['seen','home','01:34 · as filed']}, hot:['b9']},
+    {t:'01:39', ear:3, tag:'like', h:'"Bed 11 is not behaving like drunk."',
+     b:'<p>At 01:38 the nurse charts him: rouses to pain only. Nobody tells the machine. The chart marks the look.</p><p><q>"He was easier to wake at 23:26 than he is now. He is doing what the bleed wrote."</q></p><p>He looks. Pain only, right arm slower than the left. <b>CT at 01:55: subdural.</b> The call written at 23:26 goes out at 01:57.</p>',
+     set:{b11:['bad','not behaving','01:38 rouses to pain only · CT 01:55 · subdural']}, hot:['b11']},
+    {t:'02:24', tag:'back', h:'A tube. Nothing else.',
+     b:'<p>He is at bed 11\'s head with a tube. As he first said the night, this was the minute of a half-pulled wrist, an undrawn hemoglobin and a son coming up the hall.</p><p>Nothing saw bed 11 coming. What moved at 23:19 is why 02:30 holds one problem and not four. <b>At 02:55 he sits with the son. Fifteen minutes. Nobody knocks.</b></p>',
+     set:{b6:['ok','behaving','hemoglobin 01:58 steady, as written'], b14:['seen','with him','02:55 · fifteen minutes with the son']}, hot:['b11','b14']},
+    {t:'03:50', tag:'last', h:'A kitchen crosses out one of Sunday\'s sentences.',
+     b:'<p>Sunday\'s man, 52, went home with "a pulled muscle in the chest wall, better by Wednesday". He types: <b>"Rash came up where the pain is. Little blisters."</b></p><p><q>"That is the look the doctor asked you for. It beats his note."</q> Shingles, caught while the pill still helps.</p><span class="filedline">One sentence crossed out: "pulled muscle" · kind: a guess, marked as a guess · "no rash", seen Sunday 21:10, still stands for Sunday</span>',
+     set:{k:['bad','crossed out','Sunday · "pulled muscle" · shingles']}, hot:['k']},
+    {t:'06:40', ear:4, h:'The score.',
+     b:'<p><q>"Fifty-two looks written tonight. Forty-four as written. Five not taken in time. Three not as written. Fourteen results landed with an answer filed, and eleven ran without you. You were needed in two rooms twice: one came through the door, one I had at 23:19. Seven people from one building came in on a line a medic typed at a wall."</q></p><p>At 07:00 he hands over looks, not a list.</p>',
+     set:{}, hot:[]}
   ];
 
-  function go(i) {
-    clearTimeout(timer);
-    cur = i; reset();
-    stepBtns.forEach((b, j) => { b.classList.toggle('on', j === i); b.classList.toggle('done', j < i); });
-    const strip = stepBtns[i].parentElement; // keep the active tab in view on narrow screens
-    strip.scrollTo({left: Math.max(0, stepBtns[i].offsetLeft - 24), behavior: reduce ? 'auto' : 'smooth'});
-    STEPS[i]();
-    nextBtn.textContent = i === STEPS.length - 1 ? 'Replay' : (playing ? 'Pause' : 'Next');
-    if (playing && i < STEPS.length - 1) timer = setTimeout(() => go(i + 1), i === 2 || i === 4 ? 8000 : 5600);
-    if (playing && i === STEPS.length - 1) { playing = false; nextBtn.textContent = 'Replay'; }
-  }
-  function stop() { playing = false; clearTimeout(timer); if (cur < STEPS.length - 1) nextBtn.textContent = 'Next'; }
-  stepBtns.forEach((b, i) => b.onclick = () => { stop(); go(i); });
-  nextBtn.onclick = () => {
-    if (cur === -1 || cur === STEPS.length - 1) { playing = true; go(0); return; }
-    if (playing) { stop(); return; }
-    go(cur + 1);
-  };
-  // autoplay once when the demo scrolls into view
-  const dio = new IntersectionObserver(es => { if (es[0].isIntersecting && cur === -1) { playing = !reduce; go(0); dio.disconnect(); } }, {threshold: .3});
-  dio.observe(document.getElementById('demo'));
-
-  /* lanes: six invented patients over a shift */
-  const svg = document.getElementById('lanes'), NS = 'http://www.w3.org/2000/svg';
-  const el = (n, a, p = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
-  const X0 = 210, X1 = 1150, T0 = 18, T1 = 26; // 18:00 to 02:00
-  const tx = h => X0 + (h - T0) / (T1 - T0) * (X1 - X0);
-  const PTS = [
-    {n:'Chest tightness, 61', in:18.2, ev:[{at:18.3,f:'plan'},{at:19.6,f:'done',br:[18.35,19.55]},{at:20.4,f:'done'}], out:20.6},
-    {n:'Pelvic pain, 29',    in:18.8, ev:[{at:18.92,f:'plan'},{at:20.52,f:'done',br:[18.97,20.47]},{at:20.6,f:'owed'},{at:23.67,f:'owed'}], out:26},
-    {n:'Weakness, 77',        in:19.4, ev:[{at:19.5,f:'plan'},{at:21.2,f:'done',br:[19.6,21.1]},{at:22.9,f:'broke',br:[21.3,22.8]},{at:23.1,f:'done'}], out:23.5},
-    {n:'Fever, 7-week-old',   in:20.6, ev:[{at:20.7,f:'plan'},{at:21.9,f:'done',br:[20.8,21.8]}], out:22.2},
-    {n:'Syncope, 81',         in:21.8, ev:[{at:21.9,f:'plan'},{at:23.4,f:'done',br:[22,23.3]},{at:23.67,f:'owed'}], out:24.4},
-    {n:'Wrist, 6',            in:23.0, ev:[{at:23.08,f:'plan'},{at:24.0,f:'done'},{at:24.9,f:'done',br:[24.1,24.8]}], out:25.1},
-  ];
-  const C = {plan:'#b49bff', done:'#5be3a0', broke:'#ff5f5f', owed:'#ffb547'};
-  const top = 40, gapY = 58;
-  for (let h = T0; h <= T1; h++) {
-    const x = tx(h);
-    el('line', {x1:x, y1:22, x2:x, y2:top + gapY * PTS.length - 18, stroke:'#1b232d', 'stroke-width':1});
-    el('text', {x, y:14, fill:'#5b6773', 'font-family':'JetBrains Mono, monospace', 'font-size':11, 'text-anchor':'middle'}).textContent = String(h % 24).padStart(2, '0') + ':00';
-  }
-  const animated = [];
-  PTS.forEach((p, i) => {
-    const y = top + i * gapY;
-    el('text', {x:24, y:y + 4, fill:'#c3ccd6', 'font-family':'Inter, sans-serif', 'font-size':14}).textContent = p.n;
-    el('line', {x1:tx(p.in), y1:y, x2:tx(p.out), y2:y, stroke:'#26313d', 'stroke-width':2, 'stroke-linecap':'round'});
-    p.ev.forEach(e => {
-      if (e.br) {
-        const a = tx(e.br[0]), b = tx(e.br[1]);
-        const up = el('path', {d:`M${a},${y} C${a + 30},${y - 16} ${b - 30},${y - 16} ${b},${y}`, fill:'none', stroke:'#b49bff', 'stroke-width':1.2, 'stroke-dasharray':'4 4', opacity:.55});
-        const dn = el('path', {d:`M${a},${y} C${a + 30},${y + 16} ${b - 30},${y + 16} ${b},${y}`, fill:'none', stroke:'#b49bff', 'stroke-width':1.2, 'stroke-dasharray':'4 4', opacity:.55});
-        animated.push({x:b, kind:'branch', els:[up, dn], fate:e.f, y});
-      }
-      const x = tx(e.at);
-      const dot = e.f === 'plan' || e.f === 'owed'
-        ? el('circle', {cx:x, cy:y, r:6.5, fill:'#0b0f14', stroke:C[e.f], 'stroke-width':1.8})
-        : el('circle', {cx:x, cy:y, r:6.5, fill:'#0b0f14', stroke:'#b49bff', 'stroke-width':1.8});
-      animated.push({x, kind:'dot', el:dot, fate:e.f});
-    });
+  const board = $('board'), ev = $('ev'), steps = $('steps');
+  ROWS.forEach(r => {
+    const d = document.createElement('div');
+    d.className = 'row'; d.id = 'r-' + r[0];
+    d.innerHTML = '<div class="who">' + r[1] + ' <small>' + r[2] + '</small></div><span class="chip"></span><div class="sub2"></div>';
+    board.appendChild(d);
   });
-  const head = el('line', {x1:X0, y1:22, x2:X0, y2:top + gapY * PTS.length - 18, stroke:'rgba(238,242,246,.6)', 'stroke-width':1.2});
-  let lt0 = performance.now(), lanesOn = false;
-  new IntersectionObserver(es => { lanesOn = es[0].isIntersecting; }, {threshold: .2}).observe(svg);
-  function lanes(now) {
-    const period = 16000, p = ((now - lt0) % period) / period, hx = X0 + p * (X1 - X0 + 40);
-    head.setAttribute('x1', hx); head.setAttribute('x2', hx);
-    for (const a of animated) {
-      const past = hx >= a.x;
-      if (a.kind === 'dot' && a.fate !== 'plan') {
-        if (a.fate === 'owed') a.el.setAttribute('stroke', past ? C.owed : '#b49bff');
-        else { a.el.setAttribute('fill', past ? C[a.fate] : '#0b0f14'); a.el.setAttribute('stroke', past ? C[a.fate] : '#b49bff');
-               a.el.style.filter = past ? `drop-shadow(0 0 6px ${C[a.fate]})` : 'none'; }
-      }
-      if (a.kind === 'branch') {
-        // the branch that happened stays, the other fades
-        const keep = a.fate === 'broke' ? 1 : 0;
-        a.els.forEach((e, j) => e.setAttribute('opacity', past ? (j === keep ? .9 : .08) : .55));
-        a.els[keep].setAttribute('stroke', past ? C[a.fate] : '#b49bff');
-      }
-    }
-    if (!reduce) requestAnimationFrame(lanes);
+  S.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'step' + (s.ear ? ' spk' : '');
+    b.textContent = s.t; b.setAttribute('role', 'tab');
+    b.onclick = () => { stop(); go(i); };
+    steps.appendChild(b);
+  });
+
+  function stateAt(i) {
+    const st = {};
+    ROWS.forEach(r => st[r[0]] = [r[3], r[4], r[5]]);
+    for (let k = 0; k <= i; k++) Object.assign(st, S[k].set);
+    return st;
   }
-  if (reduce) lanes(lt0 + 15999); else requestAnimationFrame(lanes);
+  let cur = -1, timer = null;
+  function go(i) {
+    const prev = cur === -1 ? {} : stateAt(cur);
+    cur = i;
+    const st = stateAt(i), s = S[i];
+    ROWS.forEach(r => {
+      const el = $('r-' + r[0]), [cls, word, sub] = st[r[0]];
+      const chip = el.querySelector('.chip');
+      chip.className = 'chip ' + cls;
+      chip.textContent = word;
+      if (prev[r[0]] && prev[r[0]][1] !== word) { void chip.offsetWidth; chip.classList.add('flash'); }
+      el.querySelector('.sub2').textContent = sub;
+      el.classList.toggle('hot', s.hot.includes(r[0]));
+    });
+    [...steps.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('done', k < i); });
+    const sb = steps.children[i]; steps.scrollTo({left: sb.offsetLeft - steps.clientWidth / 2 + sb.clientWidth / 2, behavior: reduce ? 'auto' : 'smooth'});
+    $('clock').textContent = s.t;
+    $('count').textContent = (i + 1) + ' of ' + S.length;
+    let tag = '';
+    if (s.ear) tag = '<div class="tag"><i></i>In his ear · ' + s.ear + ' of 4' + (s.tag ? ' · ' + T[s.tag][1] : '') + '</div>';
+    else tag = '<div class="tag ' + T[s.tag][0] + '"><i></i>' + T[s.tag][1] + '</div>';
+    ev.classList.remove('show');
+    setTimeout(() => {
+      ev.className = 'ev' + (s.ear ? ' ear' : '');
+      ev.innerHTML = tag + '<h3>' + s.h + '</h3>' + s.b;
+      requestAnimationFrame(() => ev.classList.add('show'));
+    }, reduce ? 0 : 160);
+    $('caption').textContent = s.ear ? 'One of the four times it speaks.' : 'Nothing said to him. It just happened.';
+  }
+  function stop() { clearInterval(timer); timer = null; $('play').textContent = 'Play'; }
+  $('play').onclick = () => {
+    if (timer) return stop();
+    if (cur >= S.length - 1) go(0); else go(cur + 1);
+    $('play').textContent = 'Pause';
+    timer = setInterval(() => { if (cur >= S.length - 1) return stop(); go(cur + 1); }, 7500);
+  };
+  $('prev').onclick = () => { stop(); go(Math.max(0, cur - 1)); };
+  go(0);
 })();
 </script>
 </body>
