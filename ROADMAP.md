@@ -89,4 +89,3 @@ Judge the decisions independently, not only by whether he pushed back, because a
 - "His findings override everything" versus his own "dont take my findings as law". The record can hold both: his exam is a seen fact, his impression is an inferred one.
 - Whether "still owed" shows by default at discharge or only when asked.
 - Whether to delete the old voice sheet and case workspace.
-- How the public pages describe his own clinical chats.
